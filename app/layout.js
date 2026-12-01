@@ -114,6 +114,9 @@ export default function RootLayout({ children }) {
     // mismatch warning that has nothing to do with app code.
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Impact (impact.com) site ownership verification - Impact reads the
+            non-standard "value" attribute, so this isn't done via metadata. */}
+        <meta name="impact-site-verification" value="44df73c2-5abe-4ed2-a19c-8f35e1ba3863" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3259059838058421"
