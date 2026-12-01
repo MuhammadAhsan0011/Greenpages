@@ -4,7 +4,8 @@ import Link from "next/link";
 import BlogCard from "../components/BlogCard";
 import Button from "../components/Button";
 import Breadcrumbs from "../components/Breadcrumbs";
-import { posts, getAllParents, normalizeDbArticle } from "../data/blog";
+import { posts, normalizeDbArticle } from "../data/blog";
+import { getBlogTaxonomy } from "../data/blogTaxonomy";
 import { getNamesUnderParent } from "@/lib/taxonomy";
 import { createPublicClient } from "@/utils/supabase/public";
 import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
@@ -31,6 +32,7 @@ export default async function BlogPage({ searchParams }) {
   const params = await searchParams;
   const query = params?.q?.trim() ?? "";
 
+  const { getAllParents } = await getBlogTaxonomy();
   const supabase = createPublicClient();
   const { data: articles } = await supabase
     .from("articles")

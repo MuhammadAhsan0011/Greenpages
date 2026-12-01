@@ -7,7 +7,7 @@ import RichTextEditor from "../../../../components/RichTextEditorClientOnly";
 import SmartTextarea from "../../../../components/SmartTextarea";
 import SubmitButton from "../../../../components/SubmitButton";
 import ArticleCategoryFields from "../../../../components/ArticleCategoryFields";
-import { getAllParents, resolveCategoryNodes } from "../../../../data/blog";
+import { getBlogTaxonomy } from "../../../../data/blogTaxonomy";
 import { isPaidPlan as computeIsPaidPlan } from "../../../../data/plans";
 
 export const metadata = {
@@ -23,6 +23,7 @@ export default async function EditArticlePage({ params, searchParams }) {
   const search = await searchParams;
   const error = search?.error;
 
+  const { getAllParents, resolveCategoryNodes } = await getBlogTaxonomy();
   const supabase = await createClient();
   const {
     data: { user },

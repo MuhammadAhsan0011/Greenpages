@@ -1,9 +1,10 @@
 import AdSlot from "@/app/components/AdSlot";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import BlogCard from "../../../components/BlogCard";
 import Breadcrumbs from "../../../components/Breadcrumbs";
-import { posts, getAllParents, getParent, normalizeDbArticle } from "../../../data/blog";
+import { posts, getAllParents, normalizeDbArticle } from "../../../data/blog";
+import { getBlogTaxonomy } from "../../../data/blogTaxonomy";
 import { getNamesUnderParent } from "@/lib/taxonomy";
 import { createPublicClient } from "@/utils/supabase/public";
 import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
@@ -29,6 +30,7 @@ async function fetchNormalizedArticles(supabase) {
 
 export async function generateMetadata({ params }) {
   const { parent: parentSlug } = await params;
+  const { getParent } = await getBlogTaxonomy();
   const parent = getParent(parentSlug);
 
   if (!parent) {
@@ -72,9 +74,13 @@ export async function generateMetadata({ params }) {
 // rolls up its children, not a data-cleanliness workaround.
 export default async function BlogParentCategoryPage({ params }) {
   const { parent: parentSlug } = await params;
+  const { getParent, rows } = await getBlogTaxonomy();
   const parent = getParent(parentSlug);
 
   if (!parent) {
+    // A deactivated admin-added category keeps its address and sends visitors
+    // (and search engines) to the blog.
+    if (rows.some((row) => !row.parent_slug && row.slug === parentSlug)) permanentRedirect("/blog");
     notFound();
   }
 

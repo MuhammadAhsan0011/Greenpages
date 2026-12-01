@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { posts, getAllParents as getAllBlogParents, getAllChildren as getAllBlogChildren, normalizeDbArticle } from "../../data/blog";
+import { posts, normalizeDbArticle } from "../../data/blog";
+import { getBlogTaxonomy } from "../../data/blogTaxonomy";
 import { getNamesUnderParent } from "@/lib/taxonomy";
 import { PK_CITIES } from "../../data/directoryCities";
 import { getAllParents as getAllBusinessParents, getAllChildren as getAllBusinessChildren } from "../../data/businessCategories";
@@ -98,6 +99,8 @@ export default async function AdminSeoPage() {
     path: `/businesses/category/${child.parentSlug}/${child.slug}`,
     count: filterForChild(businesses, child.parentName, child.name).length,
   }));
+
+  const { getAllParents: getAllBlogParents, getAllChildren: getAllBlogChildren } = await getBlogTaxonomy();
 
   const blogParents = getAllBlogParents().map((parent) => ({
     name: parent.name,

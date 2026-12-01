@@ -5,7 +5,7 @@ import { uploadPublicImage, deletePublicImage } from "@/utils/storage";
 import { sanitizeArticleHtml } from "@/utils/sanitizeHtml";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getParent, getChild } from "../../data/blog";
+import { getBlogTaxonomy } from "../../data/blogTaxonomy";
 import { PK_CITIES } from "../../data/directoryCities";
 import { getArticleLinkLimit, countContentLinks } from "@/lib/seo/articleLinks";
 import { getPublisherSubmissionLimit, publisherPlanToSubmissionPlan, isUnlimitedPublisher } from "../../data/plans";
@@ -39,7 +39,8 @@ function deriveExcerpt(html) {
 // app/blog/category/[parent]/page.js for why), so the resolved child name
 // (if a subcategory was picked) or otherwise the parent name is what
 // actually gets stored.
-function resolveArticleCategory(categorySlug, subcategorySlug) {
+async function resolveArticleCategory(categorySlug, subcategorySlug) {
+  const { getParent, getChild } = await getBlogTaxonomy();
   const categoryParent = categorySlug ? getParent(categorySlug) : null;
   if (!categoryParent) return { error: "Please choose a valid category." };
 
@@ -235,7 +236,7 @@ export async function createArticle(formData) {
     fail(`Article content is too long — ${wordCount} words, maximum is ${ARTICLE_MAX_WORDS}.`);
   }
 
-  const categoryResult = resolveArticleCategory(categorySlug, subcategorySlug);
+  const categoryResult = await resolveArticleCategory(categorySlug, subcategorySlug);
   if (categoryResult.error) fail(categoryResult.error);
   const category = categoryResult.category;
 
@@ -401,7 +402,7 @@ export async function saveArticleDraft(formData) {
 
   const categorySlug = formData.get("category")?.toString().trim();
   const subcategorySlug = formData.get("subcategory")?.toString().trim();
-  const categoryResult = resolveArticleCategory(categorySlug, subcategorySlug);
+  const categoryResult = await resolveArticleCategory(categorySlug, subcategorySlug);
   if (categoryResult.error) fail(categoryResult.error);
   const category = categoryResult.category;
 
@@ -601,7 +602,7 @@ export async function updateArticle(slug, formData) {
     );
   }
 
-  const categoryResult = resolveArticleCategory(categorySlug, subcategorySlug);
+  const categoryResult = await resolveArticleCategory(categorySlug, subcategorySlug);
   if (categoryResult.error) {
     redirect(`/account/articles/${slug}/edit?error=${encodeURIComponent(categoryResult.error)}`);
   }

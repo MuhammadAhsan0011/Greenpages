@@ -1,9 +1,10 @@
 import AdSlot from "@/app/components/AdSlot";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import BlogCard from "../../../../components/BlogCard";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
-import { posts, getAllParents, getParent, getChild, normalizeDbArticle } from "../../../../data/blog";
+import { posts, getAllParents, normalizeDbArticle } from "../../../../data/blog";
+import { getBlogTaxonomy } from "../../../../data/blogTaxonomy";
 import { createPublicClient } from "@/utils/supabase/public";
 import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
 import { getArchiveRobots } from "@/lib/seo/indexing";
@@ -30,6 +31,7 @@ async function fetchNormalizedArticles(supabase) {
 
 export async function generateMetadata({ params }) {
   const { parent: parentSlug, child: childSlug } = await params;
+  const { getParent, getChild } = await getBlogTaxonomy();
   const parent = getParent(parentSlug);
   const child = parent ? getChild(parentSlug, childSlug) : null;
 
@@ -70,10 +72,16 @@ export async function generateMetadata({ params }) {
 // Server Component — a single child blog category's archive.
 export default async function BlogChildCategoryPage({ params }) {
   const { parent: parentSlug, child: childSlug } = await params;
+  const { getParent, getChild, rows } = await getBlogTaxonomy();
   const parent = getParent(parentSlug);
   const child = parent ? getChild(parentSlug, childSlug) : null;
 
   if (!parent || !child) {
+    // A deactivated admin-added sub-category (or one under a deactivated
+    // parent) keeps its address and redirects.
+    if (rows.some((row) => row.parent_slug === parentSlug && row.slug === childSlug)) {
+      permanentRedirect(parent ? `/blog/category/${parent.slug}` : "/blog");
+    }
     notFound();
   }
 

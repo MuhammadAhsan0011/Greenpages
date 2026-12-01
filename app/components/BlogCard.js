@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCategoryLinkPath } from "../data/blog";
+import { getBlogTaxonomy } from "../data/blogTaxonomy";
 
 const EXCERPT_LIMIT = 200;
 
@@ -17,7 +17,8 @@ function truncateExcerpt(text) {
 
 // Server Component — renders static content driven entirely by props,
 // so it never needs client-side JavaScript.
-export default function BlogCard({ post }) {
+export default async function BlogCard({ post }) {
+  const { getCategoryLinkPath } = await getBlogTaxonomy();
   const { slug, title, excerpt, category, date, readTime, coverImageUrl } = post;
 
   const formattedDate = new Date(date).toLocaleDateString("en-US", {

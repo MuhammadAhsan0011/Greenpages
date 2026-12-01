@@ -261,6 +261,8 @@ export default async function AdminPage({ searchParams }) {
           {" · "}
           <Link href="/admin/job-categories">Manage Job Categories →</Link>
           {" · "}
+          <Link href="/admin/blog-categories">Manage Article Categories →</Link>
+          {" · "}
           <Link href="/admin/ads">Advertisement Manager →</Link>
         </p>
 

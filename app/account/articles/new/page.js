@@ -10,7 +10,7 @@ import ImageUploadField from "../../../components/ImageUploadField";
 import ArticleCategoryFields from "../../../components/ArticleCategoryFields";
 import ArticleTargetCityField from "../../../components/ArticleTargetCityField";
 import { getAuthorProfile } from "@/lib/authorProfile";
-import { getAllParents, resolveCategoryNodes } from "../../../data/blog";
+import { getBlogTaxonomy } from "../../../data/blogTaxonomy";
 import {
   isPaidPlan as computeIsPaidPlan,
   PUBLISHER_PLAN_LABELS,
@@ -38,6 +38,7 @@ export default async function NewArticlePage({ searchParams }) {
   const savedDraft = params?.savedDraft === "1";
   const draftId = params?.draftId?.toString().trim() || null;
 
+  const { getAllParents, resolveCategoryNodes } = await getBlogTaxonomy();
   const supabase = await createClient();
   const {
     data: { user },

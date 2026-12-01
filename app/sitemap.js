@@ -1,10 +1,9 @@
 import { services } from "./data/services";
 import {
   posts,
-  getAllParents as getAllBlogParents,
-  getAllChildren as getAllBlogChildren,
   normalizeDbArticle,
 } from "./data/blog";
+import { getBlogTaxonomyStrict } from "./data/blogTaxonomy";
 import { getNamesUnderParent } from "@/lib/taxonomy";
 import { PK_CITIES } from "./data/directoryCities";
 import { getAllParents as getAllBusinessParents, getAllChildren as getAllBusinessChildren } from "./data/businessCategories";
@@ -131,6 +130,7 @@ export default async function sitemap() {
   }));
 
   // --- Blog category archives ---
+  const { getAllParents: getAllBlogParents, getAllChildren: getAllBlogChildren } = await getBlogTaxonomyStrict();
   const blogCategoryRoutes = getAllBlogParents()
     .map((parent) => ({
       parent,

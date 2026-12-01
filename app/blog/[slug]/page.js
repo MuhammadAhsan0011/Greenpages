@@ -11,11 +11,10 @@ import BlogSidebar from "../../components/BlogSidebar";
 import {
   posts,
   getPostBySlug,
-  getAllParents,
-  resolveCategoryNodes,
   estimateReadTime,
   normalizeDbArticle,
 } from "../../data/blog";
+import { getBlogTaxonomy } from "../../data/blogTaxonomy";
 import { getServiceBySlug } from "../../data/services";
 import { createPublicClient } from "@/utils/supabase/public";
 import { getNamesUnderParent } from "@/lib/taxonomy";
@@ -127,6 +126,7 @@ async function getMergedPost(slug) {
 // merged-list function the category pages themselves render from, so this
 // can't drift from what a visitor would actually find there).
 async function getSidebarData(currentSlug) {
+  const { getAllParents } = await getBlogTaxonomy();
   const supabase = createPublicClient();
   const { data: articles } = await supabase
     .from("articles")
@@ -195,6 +195,7 @@ export default async function BlogPostPage({ params }) {
     notFound();
   }
 
+  const { resolveCategoryNodes } = await getBlogTaxonomy();
   const relatedService = getServiceBySlug(post.relatedServiceSlug);
   const { parent: categoryParent, child: categoryChild } = resolveCategoryNodes(post.category);
   const formattedDate = new Date(post.date).toLocaleDateString("en-US", {
