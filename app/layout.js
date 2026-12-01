@@ -117,6 +117,7 @@ export default function RootLayout({ children }) {
         {/* Impact (impact.com) site ownership verification - Impact reads the
             non-standard "value" attribute, so this isn't done via metadata. */}
         <meta name="impact-site-verification" value="44df73c2-5abe-4ed2-a19c-8f35e1ba3863" />
+        <meta name="impact-site-verification" value="ebc0401f-309c-43da-bd81-b04703f80bf5" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3259059838058421"
