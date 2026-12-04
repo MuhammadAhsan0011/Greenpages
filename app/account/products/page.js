@@ -5,8 +5,7 @@ import { createClient } from "@/utils/supabase/server";
 import Button from "../../components/Button";
 import SubmitButton from "../../components/SubmitButton";
 import NoPhotoPlaceholder from "../../components/NoPhotoPlaceholder";
-import SellerAvatar from "../../components/SellerAvatar";
-import { saveSellerProfile } from "./sellerActions";
+import SellerProfileForm from "../../components/SellerProfileForm";
 import { sellerPath } from "@/lib/sellerProducts";
 import { setProductSold, deleteOwnProduct } from "../../products/actions";
 import { PRODUCT_STATUS_LABELS, formatProductPrice } from "../../data/productOptions";
@@ -33,7 +32,7 @@ export default async function MyProductsPage({ searchParams }) {
     .order("created_at", { ascending: false });
 
   const [{ data: sellerProfile, error: sellerTableError }, { data: account }] = await Promise.all([
-    supabase.from("seller_profiles").select("display_name, photo_url").eq("user_id", user.id).maybeSingle(),
+    supabase.from("seller_profiles").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
   ]);
   const sellerName = sellerProfile?.display_name ?? account?.full_name ?? "";
@@ -43,7 +42,7 @@ export default async function MyProductsPage({ searchParams }) {
       <div className="account-card seller-profile-card">
         <h2>Seller Profile</h2>
         <p className="account-meta">
-          Buyers see this name and photo on your products. Nothing here is shown until you save it.
+          Your seller account: buyers see this name and photo on your products. It is required before you can list one.
         </p>
         {params?.seller === "saved" && <p className="form-success">Your seller profile was saved.</p>}
         {params?.sellerError && <p className="form-error">{params.sellerError}</p>}
@@ -54,30 +53,14 @@ export default async function MyProductsPage({ searchParams }) {
               : "Seller profiles are coming soon."}
           </p>
         ) : (
-          <form action={saveSellerProfile} className="seller-profile-form">
-            <SellerAvatar name={sellerName || "S"} photoUrl={sellerProfile?.photo_url} size={84} />
-            <div className="seller-profile-fields">
-              <div className="form-field">
-                <label htmlFor="displayName">Your name *</label>
-                <input id="displayName" name="displayName" type="text" minLength={2} maxLength={60} required defaultValue={sellerName} />
-              </div>
-              <div className="form-field">
-                <label htmlFor="photo">Your photo {sellerProfile?.photo_url ? "(leave empty to keep it)" : ""}</label>
-                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
-              </div>
-              {sellerProfile?.photo_url && (
-                <label className="seller-profile-remove">
-                  <input type="checkbox" name="removePhoto" value="yes" /> Remove my photo
-                </label>
-              )}
-              <div className="seller-profile-buttons">
-                <SubmitButton className="btn btn-primary" pendingLabel="Saving…">
-                  Save Profile
-                </SubmitButton>
-                {products?.length > 0 && <Link href={sellerPath(user.id)}>View my seller page →</Link>}
-              </div>
-            </div>
-          </form>
+          <>
+            {sellerProfile?.is_blocked && (
+              <p className="form-error">Your seller account has been blocked. Please contact Green Pages.</p>
+            )}
+            <SellerProfileForm profile={sellerProfile} defaultName={sellerName}>
+              {products?.length > 0 && <Link href={sellerPath(user.id)}>View my seller page →</Link>}
+            </SellerProfileForm>
+          </>
         )}
       </div>
 

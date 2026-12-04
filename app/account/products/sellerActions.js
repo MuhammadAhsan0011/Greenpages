@@ -7,14 +7,14 @@ import { createClient } from "@/utils/supabase/server";
 import { uploadPublicImage, deletePublicImage } from "@/utils/storage";
 import { normalizeSpaces } from "@/lib/text";
 import { sellerPath } from "@/lib/sellerProducts";
+import { getOwnSellerProfile } from "@/lib/sellerAccount";
 
 const PAGE = "/account/products";
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
-function fail(message) {
-  redirect(`${PAGE}?sellerError=${encodeURIComponent(message)}`);
-}
+// Only these pages may be returned to - never an address taken from the form.
+const RETURN_PAGES = [PAGE, `${PAGE}/new`];
 
 // Saves the public name and photo shown on the seller's product pages.
 export async function saveSellerProfile(formData) {
@@ -24,15 +24,16 @@ export async function saveSellerProfile(formData) {
   } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=${PAGE}`);
 
+  const wanted = formData.get("next")?.toString();
+  const back = RETURN_PAGES.includes(wanted) ? wanted : PAGE;
+  const fail = (message) => redirect(`${back}?sellerError=${encodeURIComponent(message)}`);
+
   const name = normalizeSpaces(formData.get("displayName")?.toString() ?? "").trim();
   if (name.length < 2 || name.length > 60) fail("Your name must be 2 to 60 characters.");
 
-  const { data: existing, error: readError } = await supabase
-    .from("seller_profiles")
-    .select("photo_url")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { profile: existing, error: readError } = await getOwnSellerProfile(supabase, user.id);
   if (readError) fail("Seller profiles aren't set up yet. Please try again later.");
+  if (existing?.is_blocked) fail("Your seller account has been blocked. Please contact Green Pages.");
 
   let photoUrl = existing?.photo_url ?? null;
   const file = formData.get("photo");
@@ -63,9 +64,8 @@ export async function saveSellerProfile(formData) {
     );
     if (upload.error) fail(upload.error.message);
     photoUrl = upload.url;
-  } else if (formData.get("removePhoto") === "yes") {
-    photoUrl = null;
   }
+  if (!photoUrl) fail("Please add your photo.");
 
   const { error } = await supabase
     .from("seller_profiles")
@@ -81,5 +81,5 @@ export async function saveSellerProfile(formData) {
   revalidatePath(PAGE);
   revalidatePath(sellerPath(user.id));
   revalidatePath("/products/[slug]", "page");
-  redirect(`${PAGE}?seller=saved`);
+  redirect(back === PAGE ? `${PAGE}?seller=saved` : back);
 }

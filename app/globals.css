@@ -7227,3 +7227,25 @@ article.service-section h2 {
     flex-basis: 100%;
   }
 }
+
+.seller-selling-as {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.seller-admin-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.seller-admin-head h2 {
+  margin: 0;
+}
+
+.seller-admin-products {
+  margin-top: 14px;
+}

@@ -14,6 +14,7 @@ import {
   PRODUCT_AVAILABILITY,
   PRODUCT_CONDITIONS,
 } from "../data/productOptions";
+import { getOwnSellerProfile, isSellerReady } from "@/lib/sellerAccount";
 
 const MIN_IMAGE_SIDE = 300;
 
@@ -179,6 +180,13 @@ export async function createProduct(prevState, formData) {
 
   if (!user) redirect("/login?next=/account/products/new");
 
+  // No product without a seller account (name and photo), business or not.
+  const { profile } = await getOwnSellerProfile(supabase, user.id);
+  if (profile?.is_blocked) return { error: "Your seller account has been blocked. Please contact Green Pages." };
+  if (!isSellerReady(profile)) {
+    return { error: "Create your seller account (name and photo) first: open My Products." };
+  }
+
   const parsed = parseProductFields(formData);
   if (parsed.error) return { error: parsed.error };
 
@@ -225,6 +233,11 @@ export async function updateProduct(productId, prevState, formData) {
     .eq("id", productId)
     .maybeSingle();
   if (!existing || existing.seller_id !== user.id) redirect("/account/products");
+
+  const { data: { user: seller } } = await supabase.auth.getUser();
+  if (seller && (await getOwnSellerProfile(supabase, seller.id)).profile?.is_blocked) {
+    return { error: "Your seller account has been blocked. Please contact Green Pages." };
+  }
 
   const parsed = parseProductFields(formData);
   if (parsed.error) return { error: parsed.error };
