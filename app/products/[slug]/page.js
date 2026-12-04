@@ -11,6 +11,7 @@ import {
 } from "../../data/productOptions";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import GallerySlider from "../../components/GallerySlider";
+import ProductDescription from "../../components/ProductDescription";
 import ProductCard from "../../components/ProductCard";
 import ShareButton from "../../components/ShareButton";
 
@@ -98,6 +99,15 @@ export default async function ProductDetailPage({ params, searchParams }) {
     .map((t) => t.trim())
     .filter(Boolean);
 
+  const location = [product.address, product.city].filter(Boolean).join(", ");
+  const facts = [
+    ["Category", productCategoryLabel(product.category)],
+    ["Condition", productConditionLabel(product.condition)],
+    ["Availability", isSold ? "Sold" : productAvailabilityLabel(product.availability)],
+    ["City", product.city],
+    ["Posted", formatRelativeTime(product.published_at)],
+  ].filter(([, value]) => value);
+
   const breadcrumbItems = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
@@ -113,7 +123,7 @@ export default async function ProductDetailPage({ params, searchParams }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductSchema(product)) }}
       />
 
-      <section className="listing-header">
+      <section className="product-page">
         <div className="container">
           <Breadcrumbs items={breadcrumbItems} />
 
@@ -123,85 +133,126 @@ export default async function ProductDetailPage({ params, searchParams }) {
           {query?.updated === "1" && <p className="form-success">Your changes were saved.</p>}
           {isSold && <p className="form-error">This product has been sold.</p>}
 
-          <div className="product-detail-grid">
-            <div className="product-detail-gallery">
+          <div className="product-layout">
+            <div className="product-layout-gallery">
               {images.length > 0 ? (
-                <GallerySlider images={images} alt={product.title} />
+                <GallerySlider images={images} alt={product.title} thumbnails />
               ) : (
-                <div className="listing-gallery-empty">No photos</div>
+                <div className="listing-gallery-main listing-gallery-empty">No photos</div>
               )}
             </div>
 
-            <aside className="product-detail-summary">
-              <p className="product-detail-price">{formatProductPrice(product)}</p>
-              <h1>{product.title}</h1>
-              <p className="job-card-company">{product.company_name}</p>
-
-              <div className="listing-badges">
-                <Link href={`/products?category=${product.category}`} className="category-badge">
-                  {productCategoryLabel(product.category)}
-                </Link>
-                <span className="category-badge">{productConditionLabel(product.condition)}</span>
-                <span className="category-badge">{productAvailabilityLabel(product.availability)}</span>
-              </div>
-
-              <div className="job-card-meta">
-                {product.city && <span>📍 {[product.address, product.city].filter(Boolean).join(", ")}</span>}
-                <span>Posted {formatRelativeTime(product.published_at)}</span>
-              </div>
-
-              {!isSold && (
-                <div className="product-contact-actions">
-                  {product.contact_whatsapp && (
-                    <a
-                      href={product.contact_whatsapp}
-                      className="btn btn-primary"
-                      target="_blank"
-                      rel="noopener noreferrer nofollow ugc"
-                    >
-                      Chat on WhatsApp
-                    </a>
-                  )}
-                  {product.contact_phone && (
-                    <a href={`tel:${product.contact_phone.replace(/[^\d+]/g, "")}`} className="btn btn-secondary">
-                      Call {product.contact_phone}
-                    </a>
-                  )}
-                  {product.product_link && (
-                    <a
-                      href={product.product_link}
-                      className="btn btn-secondary"
-                      target="_blank"
-                      rel="noopener noreferrer nofollow ugc"
-                    >
-                      Visit Product Page
-                    </a>
-                  )}
+            <aside className="product-layout-side">
+              <div className="product-card-panel product-buy">
+                <div className="product-pills">
+                  <Link href={`/products?category=${product.category}`} className="product-pill">
+                    {productCategoryLabel(product.category)}
+                  </Link>
+                  <span className="product-pill">{productConditionLabel(product.condition)}</span>
+                  <span className={`product-pill ${product.availability === "out_of_stock" ? "is-out" : "is-in"}`}>
+                    {productAvailabilityLabel(product.availability)}
+                  </span>
                 </div>
-              )}
+                <h1>{product.title}</h1>
+                <p className="product-detail-price">{formatProductPrice(product)}</p>
 
-              <ShareButton title={product.title} />
+                {!isSold && (
+                  <div className="product-contact-actions">
+                    {product.contact_whatsapp && (
+                      <a
+                        href={product.contact_whatsapp}
+                        className="btn btn-primary"
+                        target="_blank"
+                        rel="noopener noreferrer nofollow ugc"
+                      >
+                        💬 Chat on WhatsApp
+                      </a>
+                    )}
+                    {product.contact_phone && (
+                      <a
+                        href={`tel:${product.contact_phone.replace(/[^\d+]/g, "")}`}
+                        className={`btn ${product.contact_whatsapp ? "btn-secondary" : "btn-primary"}`}
+                      >
+                        📞 Call {product.contact_phone}
+                      </a>
+                    )}
+                    {product.product_link && (
+                      <a
+                        href={product.product_link}
+                        className="btn btn-secondary"
+                        target="_blank"
+                        rel="noopener noreferrer nofollow ugc"
+                      >
+                        🔗 Visit Product Page
+                      </a>
+                    )}
+                  </div>
+                )}
+                <ShareButton title={product.title} className="product-share" />
+              </div>
+
+              <div className="product-card-panel">
+                <div className="product-seller">
+                  <span className="product-seller-avatar" aria-hidden="true">
+                    {(product.company_name || product.title).trim().charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <span className="product-seller-label">Seller</span>
+                    <strong>{product.company_name || "Private seller"}</strong>
+                  </div>
+                </div>
+                {location && (
+                  <p className="product-location">
+                    📍 {location}
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open in Google Maps →
+                    </a>
+                  </p>
+                )}
+              </div>
+
+              <div className="product-card-panel product-safety">
+                <h2>Stay safe</h2>
+                <ul>
+                  <li>See the item or service before paying.</li>
+                  <li>Avoid advance payments to people you have not met.</li>
+                </ul>
+                <Link href="/legal/safety-tips">All safety tips →</Link>
+              </div>
             </aside>
-          </div>
-        </div>
-      </section>
 
-      <section aria-labelledby="product-description-heading">
-        <div className="container product-detail-body">
-          <h2 id="product-description-heading">Description</h2>
-          {/* Plain text, stored as typed — rendered as text nodes (React
-              escapes it), with line breaks preserved by CSS. */}
-          <p className="product-description-text">{product.description}</p>
+            <div className="product-layout-main">
+              <section className="product-card-panel" aria-labelledby="product-details-heading">
+                <h2 id="product-details-heading">Details</h2>
+                <dl className="product-facts">
+                  {facts.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
 
-          {tags.length > 0 && (
-            <div className="listing-badges">
-              {tags.map((tag) => (
-                <Link href={`/products?q=${encodeURIComponent(tag)}`} className="category-badge" key={tag}>
-                  #{tag}
-                </Link>
-              ))}
+              <section className="product-card-panel" aria-labelledby="product-description-heading">
+                <h2 id="product-description-heading">Description</h2>
+                <ProductDescription text={product.description} />
+                {tags.length > 0 && (
+                  <div className="product-pills product-tags">
+                    {tags.map((tag) => (
+                      <Link href={`/products?q=${encodeURIComponent(tag)}`} className="product-pill" key={tag}>
+                        #{tag}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </section>
             </div>
-          )}
+          </div>
         </div>
       </section>
 

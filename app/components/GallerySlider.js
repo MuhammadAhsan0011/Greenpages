@@ -7,7 +7,7 @@
 import { useState } from "react";
 import Image from "next/image";
 
-export default function GallerySlider({ images, alt }) {
+export default function GallerySlider({ images, alt, thumbnails = false }) {
   const [index, setIndex] = useState(0);
 
   if (images.length === 0) {
@@ -20,7 +20,7 @@ export default function GallerySlider({ images, alt }) {
     setIndex((nextIndex + images.length) % images.length);
   }
 
-  return (
+  const main = (
     <div
       className="listing-gallery-main"
       onKeyDown={(event) => {
@@ -86,5 +86,26 @@ export default function GallerySlider({ images, alt }) {
         </>
       )}
     </div>
+  );
+
+  if (!thumbnails || !hasMultiple) return main;
+
+  return (
+    <>
+      {main}
+      <div className="gallery-thumbs">
+        {images.map((src, i) => (
+          <button
+            key={src}
+            type="button"
+            className={`gallery-thumb${i === index ? " is-active" : ""}`}
+            onClick={() => goTo(i)}
+            aria-label={`Show photo ${i + 1}`}
+          >
+            <Image src={src} alt="" fill sizes="72px" style={{ objectFit: "cover" }} />
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
