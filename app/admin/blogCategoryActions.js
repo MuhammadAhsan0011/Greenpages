@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdminPage } from "./ads/guard";
 import { blogCategorySlug } from "@/lib/blogTaxonomy";
 import { BLOG_CATEGORIES } from "../data/blog";
+import { clearPublishedArticles } from "../data/publishedArticles";
 
 const PAGE = "/admin/blog-categories";
 
@@ -14,6 +15,7 @@ function fail(message) {
 
 function revalidateBlogCategoryPaths() {
   revalidatePath(PAGE);
+  clearPublishedArticles();
   revalidatePath("/blog", "layout");
   revalidatePath("/account/articles/new");
   revalidatePath("/sitemap.xml");

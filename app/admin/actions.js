@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { PLAN_IDS, PUBLISHER_PLAN_IDS } from "../data/plans";
 import { trimBusinessToPlan } from "@/lib/businessPlanTrim";
+import { clearPublishedArticles } from "../data/publishedArticles";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -214,6 +215,7 @@ export async function deleteBusiness(businessId) {
 // drift from each other on which paths they refresh.
 function revalidateArticlePaths(slug) {
   revalidatePath("/admin");
+  clearPublishedArticles();
   revalidatePath("/blog");
   revalidatePath("/");
   revalidatePath("/account/articles");

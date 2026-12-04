@@ -30,7 +30,7 @@ export async function generateMetadata({ params }) {
   }
 
   const supabase = createPublicClient();
-  const { data } = await supabase.from("businesses").select("*").eq("category", parent.name);
+  const { data } = await supabase.from("businesses").select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at").eq("category", parent.name);
   const businesses = filterForParent(data ?? [], parent.name);
 
   const title = parent.metaTitle || `${parent.name} Businesses in Pakistan | Green Pages`;
@@ -78,7 +78,7 @@ export default async function ParentCategoryDirectoryPage({ params }) {
   }
 
   const supabase = createPublicClient();
-  const { data } = await supabase.from("businesses").select("*").eq("category", parent.name);
+  const { data } = await supabase.from("businesses").select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at").eq("category", parent.name);
 
   const businesses = filterForParent(data ?? [], parent.name).sort((a, b) => {
     const planDiff = (PLAN_RANK[a.plan] ?? 2) - (PLAN_RANK[b.plan] ?? 2);

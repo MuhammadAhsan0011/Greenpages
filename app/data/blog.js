@@ -371,7 +371,10 @@ export function normalizeDbArticle(article) {
     category: article.category,
     date: article.published_at ?? article.created_at,
     excerpt: article.excerpt,
-    readTime: estimateReadTime(article.content),
+    readTime:
+      article.word_count != null
+        ? `${Math.max(1, Math.round(article.word_count / 200))} min read`
+        : estimateReadTime(article.content ?? ""),
     coverImageUrl: article.cover_image_url ?? null,
     tags: article.tags ?? null,
     isUserSubmitted: true,

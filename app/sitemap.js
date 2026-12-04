@@ -27,6 +27,7 @@ import {
   filterForCity as filterJobsForCity,
   filterForCityCategory as filterJobsForCityCategory,
 } from "@/lib/seo/jobListings";
+import { getPublishedArticles } from "./data/publishedArticles";
 
 const siteUrl = SITE_URL;
 
@@ -48,7 +49,7 @@ export default async function sitemap() {
 
   const [
     { data: businessRows, error: businessError },
-    { data: articleRows, error: articleError },
+    articleRows,
     jobCategories,
     { data: jobRows, error: jobError },
     { data: productRows, error: productError },
@@ -56,11 +57,7 @@ export default async function sitemap() {
     supabase
       .from("businesses")
       .select("slug, created_at, category, subcategory, city, needs_review"),
-    supabase
-      .from("articles")
-      .select("slug, created_at, published_at, category, approved, content")
-      .eq("approved", true)
-      .lte("published_at", new Date().toISOString()),
+    getPublishedArticles({ strict: true }),
     fetchActiveJobCategories(supabase, { strict: true }),
     // Only the columns the sitemap and the job filters read — not "*", which
     // drags every job's full description along and makes the response large
@@ -74,14 +71,13 @@ export default async function sitemap() {
   // drop every URL (and archive that depends on its counts) from the sitemap.
   const failed = [
     ["businesses", businessError],
-    ["articles", articleError],
     ["jobs", jobError],
     ["products", productError],
   ].find(([, err]) => err);
   if (failed) throw new Error(`sitemap: ${failed[0]} query failed: ${failed[1].message}`);
 
   const businesses = businessRows ?? [];
-  const normalizedArticles = (articleRows ?? []).map(normalizeDbArticle);
+  const normalizedArticles = articleRows.map(normalizeDbArticle);
   const jobCategoryTree = buildJobCategoryTree(jobCategories);
   const publishedJobs = (jobRows ?? []).filter(isPublishedJob);
 

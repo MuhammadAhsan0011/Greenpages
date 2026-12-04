@@ -22,6 +22,7 @@ import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
 import { getSubmissionLinkRel } from "@/lib/seo/articleLinks";
 import { SITE_URL } from "@/lib/site";
 import { normalizeSpaces } from "@/lib/text";
+import { getPublishedArticles } from "../../data/publishedArticles";
 
 // Small, generic per-category glyphs for the sidebar's category list —
 // purely decorative, same lightweight-icon convention already used for the
@@ -56,7 +57,7 @@ const SIDEBAR_CATEGORIES_LIMIT = 8;
 // Revalidate periodically: static posts never change, but this also
 // resolves slugs that only exist in the database (user-submitted
 // articles), so those stay reasonably fresh once cached.
-export const revalidate = 60;
+export const revalidate = 600;
 
 // Pre-renders every built-in static post at build time. Slugs that belong
 // to user-submitted articles aren't known at build time — Next.js renders
@@ -127,13 +128,7 @@ async function getMergedPost(slug) {
 // can't drift from what a visitor would actually find there).
 async function getSidebarData(currentSlug) {
   const { getAllParents } = await getBlogTaxonomy();
-  const supabase = createPublicClient();
-  const { data: articles } = await supabase
-    .from("articles")
-    .select("slug, title, category, published_at, excerpt, content, cover_image_url, tags")
-    .eq("approved", true)
-    .lte("published_at", new Date().toISOString());
-  const normalizedArticles = (articles ?? []).map(normalizeDbArticle);
+  const normalizedArticles = (await getPublishedArticles()).map(normalizeDbArticle);
 
   const categories = getAllParents()
     .map((parent) => ({

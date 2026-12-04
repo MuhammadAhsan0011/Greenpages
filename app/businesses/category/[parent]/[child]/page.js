@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("businesses")
-    .select("*")
+    .select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at")
     .eq("category", parent.name)
     .eq("subcategory", child.name);
   const businesses = filterForChild(data ?? [], parent.name, child.name);
@@ -80,7 +80,7 @@ export default async function ChildCategoryDirectoryPage({ params }) {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("businesses")
-    .select("*")
+    .select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at")
     .eq("category", parent.name)
     .eq("subcategory", child.name);
 

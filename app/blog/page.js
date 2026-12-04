@@ -7,10 +7,10 @@ import Breadcrumbs from "../components/Breadcrumbs";
 import { posts, normalizeDbArticle } from "../data/blog";
 import { getBlogTaxonomy } from "../data/blogTaxonomy";
 import { getNamesUnderParent } from "@/lib/taxonomy";
-import { createPublicClient } from "@/utils/supabase/public";
 import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/site";
+import { getPublishedArticles } from "../data/publishedArticles";
 
 export const metadata = {
   title: "Blog",
@@ -33,13 +33,7 @@ export default async function BlogPage({ searchParams }) {
   const query = params?.q?.trim() ?? "";
 
   const { getAllParents } = await getBlogTaxonomy();
-  const supabase = createPublicClient();
-  const { data: articles } = await supabase
-    .from("articles")
-    .select("slug, title, category, published_at, excerpt, content, cover_image_url, tags")
-    .eq("approved", true)
-    .lte("published_at", new Date().toISOString());
-  const normalizedArticles = (articles ?? []).map(normalizeDbArticle);
+  const normalizedArticles = (await getPublishedArticles()).map(normalizeDbArticle);
 
   let allPosts = [...posts, ...normalizedArticles].sort((a, b) => new Date(b.date) - new Date(a.date));
 

@@ -5,13 +5,13 @@ import BlogCard from "../../../../components/BlogCard";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
 import { posts, getAllParents, normalizeDbArticle } from "../../../../data/blog";
 import { getBlogTaxonomy } from "../../../../data/blogTaxonomy";
-import { createPublicClient } from "@/utils/supabase/public";
 import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
 import { getArchiveRobots } from "@/lib/seo/indexing";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/site";
+import { getPublishedArticles } from "../../../../data/publishedArticles";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 // Pre-renders one page per child blog category at build time.
 export async function generateStaticParams() {
@@ -20,13 +20,8 @@ export async function generateStaticParams() {
   );
 }
 
-async function fetchNormalizedArticles(supabase) {
-  const { data: articles } = await supabase
-    .from("articles")
-    .select("slug, title, category, published_at, excerpt, content, cover_image_url, tags")
-    .eq("approved", true)
-    .lte("published_at", new Date().toISOString());
-  return (articles ?? []).map(normalizeDbArticle);
+async function fetchNormalizedArticles() {
+  return (await getPublishedArticles()).map(normalizeDbArticle);
 }
 
 export async function generateMetadata({ params }) {
@@ -39,8 +34,7 @@ export async function generateMetadata({ params }) {
     return { title: "Category Not Found" };
   }
 
-  const supabase = createPublicClient();
-  const normalizedArticles = await fetchNormalizedArticles(supabase);
+  const normalizedArticles = await fetchNormalizedArticles();
   const categoryPosts = getPublishedPostsForCategoryNames([child.name], posts, normalizedArticles);
 
   const title = child.metaTitle || `${child.name} Articles | Green Pages`;
@@ -85,8 +79,7 @@ export default async function BlogChildCategoryPage({ params }) {
     notFound();
   }
 
-  const supabase = createPublicClient();
-  const normalizedArticles = await fetchNormalizedArticles(supabase);
+  const normalizedArticles = await fetchNormalizedArticles();
 
   const categoryPosts = getPublishedPostsForCategoryNames([child.name], posts, normalizedArticles).sort(
     (a, b) => new Date(b.date) - new Date(a.date)

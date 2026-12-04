@@ -96,7 +96,7 @@ export default async function BusinessesPage({ searchParams }) {
   }
 
   const supabase = createPublicClient();
-  let request = supabase.from("businesses").select("*");
+  let request = supabase.from("businesses").select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at");
 
   if (query) {
     // Quoted per PostgREST's reserved-character rules: unescaped commas

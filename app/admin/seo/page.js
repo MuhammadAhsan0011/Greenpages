@@ -14,6 +14,7 @@ import {
 } from "@/lib/seo/businessListings";
 import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
 import { getArchiveRobots, INDEXING_THRESHOLD } from "@/lib/seo/indexing";
+import { getPublishedArticles } from "../../data/publishedArticles";
 
 export const metadata = {
   title: "SEO Indexing Status",
@@ -76,17 +77,13 @@ export default async function AdminSeoPage() {
     redirect("/");
   }
 
-  const [{ data: businessRows }, { data: articleRows }] = await Promise.all([
+  const [{ data: businessRows }, articleRows] = await Promise.all([
     supabase.from("businesses").select("category, subcategory, city, needs_review"),
-    supabase
-      .from("articles")
-      .select("category, published_at, approved, content")
-      .eq("approved", true)
-      .lte("published_at", new Date().toISOString()),
+    getPublishedArticles(),
   ]);
 
   const businesses = businessRows ?? [];
-  const normalizedArticles = (articleRows ?? []).map(normalizeDbArticle);
+  const normalizedArticles = articleRows.map(normalizeDbArticle);
 
   const directoryParents = getAllBusinessParents().map((parent) => ({
     name: parent.name,

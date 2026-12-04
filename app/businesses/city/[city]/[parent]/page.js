@@ -52,7 +52,7 @@ export async function generateMetadata({ params }) {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("businesses")
-    .select("*")
+    .select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at")
     .ilike("city", `%${city.name}%`)
     .eq("category", parent.name);
   const businesses = filterForCityParent(data ?? [], city.name, parent.name);
@@ -101,7 +101,7 @@ export default async function CityCategoryDirectoryPage({ params }) {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("businesses")
-    .select("*")
+    .select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at")
     .ilike("city", `%${city.name}%`)
     .eq("category", parent.name);
 

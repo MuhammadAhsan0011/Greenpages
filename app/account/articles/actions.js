@@ -10,6 +10,7 @@ import { PK_CITIES } from "../../data/directoryCities";
 import { getArticleLinkLimit, countContentLinks } from "@/lib/seo/articleLinks";
 import { getPublisherSubmissionLimit, publisherPlanToSubmissionPlan, isUnlimitedPublisher } from "../../data/plans";
 import { getAuthorProfile } from "@/lib/authorProfile";
+import { clearPublishedArticles } from "../../data/publishedArticles";
 
 const ARTICLE_MIN_WORDS = 800;
 const ARTICLE_MAX_WORDS = 2500;
@@ -337,6 +338,7 @@ export async function createArticle(formData) {
 
   if (error) fail(error.message);
 
+  clearPublishedArticles();
   revalidatePath("/blog");
   revalidatePath("/");
   revalidatePath("/account");
@@ -674,6 +676,7 @@ export async function updateArticle(slug, formData) {
     await deletePublicImage(supabase, oldCoverImageUrl);
   }
 
+  clearPublishedArticles();
   revalidatePath("/blog");
   revalidatePath(`/blog/${slug}`);
   revalidatePath("/");
@@ -717,6 +720,7 @@ export async function removeArticleCoverImage(slug) {
     await deletePublicImage(supabase, article.cover_image_url);
   }
 
+  clearPublishedArticles();
   revalidatePath("/blog");
   revalidatePath(`/blog/${slug}`);
   revalidatePath("/account/articles");
@@ -753,6 +757,7 @@ export async function deleteOwnArticle(articleId) {
   }
 
   revalidatePath("/account/articles");
+  clearPublishedArticles();
   revalidatePath("/blog");
   revalidatePath("/");
   redirect("/account/articles");

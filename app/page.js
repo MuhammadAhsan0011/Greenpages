@@ -14,11 +14,12 @@ import { PK_CITIES } from "./data/directoryCities";
 import { PLAN_RANK } from "./data/plans";
 import { createPublicClient } from "@/utils/supabase/public";
 import pkHeroPhoto from "../public/images/pakistan-hero-photo.png";
+import { getPublishedArticles } from "@/app/data/publishedArticles";
 
 // Revalidates periodically so newly-featured articles/businesses show up
 // here without a rebuild, while the page stays cached/static like the rest
 // of the site.
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata = {
   title: "Pakistan Business Directory & Digital Marketing Agency",
@@ -102,20 +103,18 @@ export default async function HomePage() {
   const supabase = createPublicClient();
 
   const [
-    { data: featuredArticles },
+    featuredArticles,
     { data: reviews },
     { count: businessCount },
     { data: allBusinesses },
     { data: reviewRows },
   ] = await Promise.all([
-    supabase
-      .from("articles")
-      .select("slug, title, category, published_at, excerpt, content, cover_image_url, tags")
-      .eq("featured_on_homepage", true)
-      .eq("approved", true)
-      .lte("published_at", new Date().toISOString())
-      .order("published_at", { ascending: false })
-      .limit(3),
+    getPublishedArticles().then((rows) =>
+      rows
+        .filter((row) => row.featured_on_homepage)
+        .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))
+        .slice(0, 3)
+    ),
     supabase
       .from("reviews")
       .select("id, reviewer_name, rating, message, created_at")
@@ -124,11 +123,12 @@ export default async function HomePage() {
       .order("created_at", { ascending: false })
       .limit(3),
     supabase.from("businesses").select("id", { count: "exact", head: true }),
-    supabase.from("businesses").select("*"),
+    // Only what the cards and counts read - not every description and detail.
+    supabase.from("businesses").select("id, slug, name, category, city, cover_image_url, logo_url, plan, needs_review, created_at"),
     supabase.from("reviews").select("business_id, rating").eq("approved", true).not("business_id", "is", null),
   ]);
 
-  const featured = (featuredArticles ?? []).map(normalizeDbArticle);
+  const featured = featuredArticles.map(normalizeDbArticle);
 
   const featuredBusinesses = (allBusinesses ?? [])
     .filter((business) => !business.needs_review)
