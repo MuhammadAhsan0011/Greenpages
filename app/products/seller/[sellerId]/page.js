@@ -9,21 +9,22 @@ import { buildCollectionPageSchema } from "@/lib/seo/schema";
 import { describeSeller, fetchSeller, sellerPath } from "@/lib/sellerProducts";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import ProductCard from "../../../components/ProductCard";
+import SellerAvatar from "../../../components/SellerAvatar";
 
 export const revalidate = 60;
 
 // Everything this seller has made public: live products, plus sold ones so the
 // page still means something once the last item has gone.
 const getSeller = cache(async (sellerId) =>
-  isUuid(sellerId) ? fetchSeller(createPublicClient(), sellerId) : { products: [], business: null }
+  isUuid(sellerId) ? fetchSeller(createPublicClient(), sellerId) : { products: [], business: null, profile: null }
 );
 
 export async function generateMetadata({ params }) {
   const { sellerId } = await params;
-  const { products, business } = await getSeller(sellerId);
+  const { products, business, profile } = await getSeller(sellerId);
   if (products.length === 0) return { title: "Seller Not Found" };
 
-  const { name, city } = describeSeller(products, business?.name);
+  const { name, city } = describeSeller(products, business?.name, profile);
   const live = products.filter((product) => product.status === "published").length;
   const title = `${name} — Products for Sale`;
   const description = `See all products listed by ${name}${city ? ` in ${city}` : ""} on Green Pages.`;
@@ -39,10 +40,10 @@ export async function generateMetadata({ params }) {
 
 export default async function SellerPage({ params }) {
   const { sellerId } = await params;
-  const { products, business } = await getSeller(sellerId);
+  const { products, business, profile } = await getSeller(sellerId);
   if (products.length === 0) notFound();
 
-  const { name, companies, city, since } = describeSeller(products, business?.name);
+  const { name, photoUrl, companies, city, since } = describeSeller(products, business?.name, profile);
   const live = products.filter((product) => product.status === "published");
   const sold = products.filter((product) => product.status === "sold");
   const sinceText = since ? new Date(since).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
@@ -64,9 +65,7 @@ export default async function SellerPage({ params }) {
           <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Products", path: "/products" }, { name }]} />
 
           <div className="product-card-panel seller-header">
-            <span className="product-seller-avatar seller-header-avatar" aria-hidden="true">
-              {name.charAt(0).toUpperCase()}
-            </span>
+            <SellerAvatar name={name} photoUrl={photoUrl} size={84} />
             <div>
               <h1>{name}</h1>
               <p className="seller-header-meta">

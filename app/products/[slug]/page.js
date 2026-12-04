@@ -11,6 +11,7 @@ import {
 } from "../../data/productOptions";
 import { fetchSeller, sellerDisplayName, sellerPath } from "@/lib/sellerProducts";
 import Breadcrumbs from "../../components/Breadcrumbs";
+import SellerAvatar from "../../components/SellerAvatar";
 import GallerySlider from "../../components/GallerySlider";
 import ProductDescription from "../../components/ProductDescription";
 import ProductCard from "../../components/ProductCard";
@@ -95,7 +96,7 @@ export default async function ProductDetailPage({ params, searchParams }) {
 
   // Who is selling it, and their other live products (4 shown, all counted).
   const seller = await fetchSeller(supabase, product.seller_id);
-  const sellerName = sellerDisplayName(seller.products, seller.business?.name);
+  const sellerName = sellerDisplayName(seller.products, seller.business?.name, seller.profile?.display_name);
   const liveProducts = seller.products.filter((item) => item.status === "published");
   const sellerRows = liveProducts.filter((item) => item.id !== product.id).slice(0, 4);
 
@@ -205,9 +206,7 @@ export default async function ProductDetailPage({ params, searchParams }) {
 
               <div className="product-card-panel">
                 <div className="product-seller">
-                  <span className="product-seller-avatar" aria-hidden="true">
-                    {sellerName.charAt(0).toUpperCase()}
-                  </span>
+                  <SellerAvatar name={sellerName} photoUrl={seller.profile?.photo_url} size={56} />
                   <div>
                     <span className="product-seller-label">Seller</span>
                     <Link href={sellerPath(product.seller_id)} className="product-seller-name">
