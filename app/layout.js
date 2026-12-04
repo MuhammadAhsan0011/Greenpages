@@ -6,7 +6,8 @@ import ReturnVisitorReviewPopup from "./components/ReturnVisitorReviewPopup";
 import AdsterraBanner from "./components/AdsterraBanner";
 import AdsterraAlternate from "./components/AdsterraAlternate";
 import { ADSTERRA_ENABLED } from "@/lib/adsterra";
-import AdSlot from "./components/AdSlot";
+import ServerAdSlot from "./components/ServerAdSlot";
+import { getAdSlotConfig } from "@/lib/adsServer";
 import { SITE_URL } from "@/lib/site";
 
 const GA_MEASUREMENT_ID = "G-E22PSF8FHE";
@@ -107,7 +108,13 @@ const organizationSchema = {
   ],
 };
 
-export default function RootLayout({ children }) {
+// Pages that don't set their own interval are refreshed this often, so the ads
+// written into their HTML (see ServerAdSlot) don't go stale.
+export const revalidate = 300;
+
+export default async function RootLayout({ children }) {
+  const belowNavAds = await getAdSlotConfig("below-nav");
+
   return (
     // suppressHydrationWarning: browser extensions (e.g. QuillBot, Grammarly)
     // inject attributes onto <html> before React hydrates, causing a false
@@ -141,13 +148,13 @@ export default function RootLayout({ children }) {
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
-        {/* Google Analytics — next/script defers/loads this efficiently
-            instead of a render-blocking plain <script> tag. */}
+        {/* Google Analytics — loaded once the page itself has finished, so its
+            script doesn't compete with the content. */}
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
@@ -155,10 +162,10 @@ export default function RootLayout({ children }) {
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
-        <AdSlot slot="header" contained />
+        <ServerAdSlot slot="header" contained priority />
         <Navbar />
         {ADSTERRA_ENABLED ? (
-          <AdsterraAlternate slot="below-nav" className="ad-top-banner">
+          <AdsterraAlternate slot="below-nav" className="ad-top-banner" initial={belowNavAds}>
             <AdsterraBanner
               adKey="0a101d92828b53ade8b6cf3deab8495c"
               width={728}
@@ -173,10 +180,10 @@ export default function RootLayout({ children }) {
             />
           </AdsterraAlternate>
         ) : (
-          <AdSlot slot="below-nav" contained />
+          <ServerAdSlot slot="below-nav" contained />
         )}
         <main>{children}</main>
-        {!ADSTERRA_ENABLED && <AdSlot slot="above-footer" contained />}
+        {!ADSTERRA_ENABLED && <ServerAdSlot slot="above-footer" contained />}
         <Footer />
         <ReturnVisitorReviewPopup />
       </body>

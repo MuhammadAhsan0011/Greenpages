@@ -3554,6 +3554,7 @@ article.service-section h2 {
 
 .listing-plan-badge svg,
 .listing-plan-badge img {
+  object-fit: contain;
   width: 16px;
   height: 16px;
 }
@@ -4183,6 +4184,50 @@ article.service-section h2 {
   display: none !important;
 }
 
+/* The two take turns in boxes of one height, so a swap never moves the page.
+   --ad-cap limits an own banner to the Adsterra unit's height. */
+.ad-top-banner.ad-alt {
+  --ad-cap: 50px;
+  min-height: 92px;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .ad-top-banner.ad-alt {
+    --ad-cap: 90px;
+    min-height: 132px;
+  }
+}
+
+/* Server-rendered placements keep one box for every ad that takes a turn in
+   it; one shaped differently from the box is centred in it, unframed. */
+.ad-slot-link-odd {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+.ad-slot-link-odd img {
+  height: 100% !important;
+  object-fit: contain;
+}
+
+/* Holds the scrolling row's height until its banners are chosen. */
+.ad-ticker-reserve {
+  height: var(--ad-row-mobile);
+}
+
+@media (min-width: 768px) {
+  .ad-ticker-reserve {
+    height: var(--ad-row-tablet);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ad-ticker-reserve {
+    height: var(--ad-row-desktop);
+  }
+}
+
 /* Own ads sharing a box with an Adsterra unit (AdsterraAlternate): fill the box,
    and keep the label readable on the dark footer. */
 .ad-top-banner .ad-slot-wrap,
@@ -4402,6 +4447,7 @@ article.service-section h2 {
 
 .plan-badge svg,
 .plan-badge img {
+  object-fit: contain;
   width: 13px;
   height: 13px;
   flex-shrink: 0;
@@ -4435,6 +4481,7 @@ article.service-section h2 {
 
 .plan-badge-icon-only svg,
 .plan-badge-icon-only img {
+  object-fit: contain;
   width: 11px;
   height: 11px;
 }
@@ -4561,7 +4608,7 @@ article.service-section h2 {
   overflow: hidden;
   background:
     linear-gradient(90deg, rgba(1, 65, 28, 0.92) 0%, rgba(1, 65, 28, 0.8) 42%, rgba(1, 65, 28, 0.25) 70%, rgba(1, 65, 28, 0) 88%),
-    var(--color-primary-dark) url("/images/skyline-banner-bg.png") right center / cover no-repeat;
+    var(--color-primary-dark) url("/images/skyline-banner-bg.webp") right center / cover no-repeat;
   border-radius: var(--radius-lg);
   padding: 48px 56px;
   color: #ffffff;
@@ -5465,7 +5512,7 @@ article.service-section h2 {
   flex-wrap: wrap;
   gap: 12px;
   font-size: 0.85rem;
-  color: #7fa78a;
+  color: #a9cbb4;
 }
 
 /* ---------- Jobs ---------- */

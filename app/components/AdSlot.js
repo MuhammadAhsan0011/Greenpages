@@ -12,10 +12,14 @@
 // passes it as `fallback`: that content is what the server renders and what
 // stays whenever there is no ad, so crawlers and no-JS visitors always get it.
 //
-// Client-side on purpose: ad choice, rotation, device and width fitting and
-// viewability tracking all depend on the visitor's browser, and it keeps the
-// pages themselves static (the ad list comes from /api/ads, cached ~1 minute).
+// Placements high up on a page are given the ad list as `initial` by the
+// server (see ServerAdSlot): the banner - or, for the scrolling row, its exact
+// height - is then already in the HTML, so the page doesn't jump when it
+// appears. Everything else is client-side on purpose: ad choice, rotation,
+// device and width fitting and viewability tracking depend on the visitor's
+// browser (the ad list comes from /api/ads, cached ~1 minute).
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { orderAds, slotShowCount, rotationWindow, selectTickerAds, tickerLayout, deviceBucket, adDisclosureLabel } from "@/lib/ads";
 
@@ -29,15 +33,21 @@ const ROTATE_EVERY_MS = 15 * 1000;
 // to fit (never enlarged past its own size), so a 300x300 square fills this
 // height and a 728x90 leaderboard keeps its own 90.
 const TICKER_ROW_HEIGHT = { desktop: 180, tablet: 150, mobile: 120 };
+
+// Widest a full-width placement gets (the page container).
+const CONTAINER_WIDTH = 1168;
+
 let configCache = { at: 0, promise: null };
 
+// Resolves to null when the list couldn't be fetched, so a placement that
+// already has the server's copy can keep showing it.
 function loadConfig() {
   if (!configCache.promise || Date.now() - configCache.at > CONFIG_TTL_MS) {
     configCache = {
       at: Date.now(),
       promise: fetch("/api/ads")
-        .then((response) => (response.ok ? response.json() : { slots: {} }))
-        .catch(() => ({ slots: {} })),
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null),
     };
   }
   return configCache.promise;
@@ -57,6 +67,31 @@ function writeLastShown(slot, id) {
   } catch {
     // Storage unavailable (private window etc.) - rotation just won't dedupe.
   }
+}
+
+const NOTHING_YET = { mode: "static", ads: [], width: 0, device: "desktop", max: 1, rotates: false, resolved: false };
+
+// A server-supplied list can only be used before the browser is known if the
+// placement is switched on for every device.
+function usableOnServer(config) {
+  return Boolean(config && config.desktop && config.tablet && config.mobile && config.ads?.length);
+}
+
+// What the server renders from the list it was given: highest priority first,
+// the same order the browser then keeps for that placement, so nothing swaps
+// when the page wakes up.
+function viewFromServer(config) {
+  if (!usableOnServer(config) || config.mode === "ticker") return NOTHING_YET;
+  const ordered = orderAds({ ...config, rotation: "off" }, { device: "desktop", availableWidth: CONTAINER_WIDTH });
+  return {
+    mode: "static",
+    ads: ordered,
+    width: CONTAINER_WIDTH,
+    device: "desktop",
+    max: slotShowCount(config, ordered.length),
+    rotates: config.rotation !== "off",
+    resolved: false,
+  };
 }
 
 // An impression counts once the banner has been at least half on screen for a
@@ -113,9 +148,39 @@ function clickHref(ad, slot) {
   return `/ad/click/${ad.id}?s=${encodeURIComponent(slot)}`;
 }
 
-function AdItem({ ad, slot, onFail, fill = false }) {
+// A banner image, resized and converted by Next's image optimiser. If the
+// optimiser can't fetch it (it times out on a slow link now and then) the
+// original file is shown instead; only if that fails too is the ad dropped.
+function AdImage({ ad, alt, width, height, sizes, priority = false, onFail }) {
+  const [original, setOriginal] = useState(false);
+
+  return (
+    <Image
+      src={ad.image}
+      alt={alt}
+      width={width}
+      height={height}
+      sizes={sizes}
+      priority={priority}
+      fetchPriority={priority ? "high" : undefined}
+      unoptimized={original}
+      draggable={false}
+      onError={() => (original ? onFail(ad.id) : setOriginal(true))}
+    />
+  );
+}
+
+// `box` is the space the banner sits in. Normally that is the ad's own size; a
+// server-supplied placement uses one box for all its ads (see steadyBox) so
+// rotating between differently shaped ones never moves the page.
+function AdItem({ ad, slot, onFail, fill = false, box = null, priority = false }) {
   const ref = useRef(null);
   useViewableImpression(ref, ad.id, slot);
+
+  const width = box?.width ?? ad.width;
+  const ratio = box?.ratio ?? ad.width / ad.height;
+  const odd = box && Math.abs(ad.width / ad.height - ratio) > 0.02;
+  const shown = Math.min(width, CONTAINER_WIDTH - 48);
 
   return (
     <div className="ad-slot-item" ref={ref}>
@@ -124,30 +189,40 @@ function AdItem({ ad, slot, onFail, fill = false }) {
         href={clickHref(ad, slot)}
         target={ad.newTab ? "_blank" : undefined}
         rel="sponsored nofollow noopener noreferrer"
-        className="ad-slot-link"
+        className={`ad-slot-link${odd ? " ad-slot-link-odd" : ""}`}
         // Space is reserved from the saved dimensions before the image loads,
-        // so a banner arriving never pushes the content around.
-        style={{ maxWidth: fill ? undefined : ad.width, aspectRatio: `${ad.width} / ${ad.height}` }}
+        // so a banner arriving never pushes the content around. --ad-cap lets
+        // a box shared with another ad network limit the height.
+        style={{
+          maxWidth: fill ? undefined : `min(${width}px, calc(var(--ad-cap, 9999px) * ${ratio}))`,
+          aspectRatio: box ? `${ratio}` : `${ad.width} / ${ad.height}`,
+        }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size
-            banner, deliberately not run through the image optimiser. */}
-        <img
-          src={ad.image}
+        <AdImage
+          ad={ad}
           alt={ad.name}
           width={ad.width}
           height={ad.height}
-          loading="lazy"
-          decoding="async"
-          onError={() => onFail(ad.id)}
+          sizes={fill ? "(max-width: 900px) 100vw, 360px" : `(max-width: ${shown + 48}px) 100vw, ${shown}px`}
+          priority={priority}
+          onFail={onFail}
         />
       </a>
     </div>
   );
 }
 
-// One banner inside the scrolling row. `duplicate` marks the second, repeated
-// half of the loop: it is only there to make the loop seamless, so it is hidden
-// from screen readers and keyboard focus.
+// The widest and the tallest shape among the ads taking turns in one box.
+function steadyBox(ads) {
+  return {
+    width: Math.max(...ads.map((ad) => ad.width)),
+    ratio: Math.min(...ads.map((ad) => ad.width / ad.height)),
+  };
+}
+
+// One banner inside the scrolling row. `duplicate` marks the repeated copies
+// that only make the loop seamless, so they are hidden from screen readers and
+// keyboard focus.
 function TickerItem({ item, slot, duplicate, onFail }) {
   const ref = useRef(null);
   useViewableImpression(ref, item.ad.id, slot);
@@ -161,20 +236,38 @@ function TickerItem({ item, slot, duplicate, onFail }) {
       className="ad-ticker-item"
       style={{ width: item.width, height: item.height }}
       tabIndex={duplicate ? -1 : undefined}
+      aria-hidden={duplicate ? "true" : undefined}
       aria-label={duplicate ? undefined : `${item.ad.name} (sponsored)`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size banner */}
-      <img
-        src={item.ad.image}
-        alt={duplicate ? "" : item.ad.name}
-        width={item.width}
-        height={item.height}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        onError={() => onFail(item.ad.id)}
-      />
+      <AdImage ad={item.ad} alt={duplicate ? "" : item.ad.name} width={item.width} height={item.height} onFail={onFail} />
     </a>
+  );
+}
+
+function TickerBand({ slot, children }) {
+  return (
+    <div className="ad-ticker-band" data-ad-placement={slot}>
+      <div className="container">
+        <span className="ad-slot-label">Sponsored</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// An empty row of exactly the height the scrolling row is about to have, per
+// device, shown until the browser has picked the ads.
+function TickerReserve({ slot, config }) {
+  const rows = {};
+  for (const device of ["mobile", "tablet", "desktop"]) {
+    const { items } = tickerLayout(selectTickerAds(config, { device }), CONTAINER_WIDTH, { maxHeight: TICKER_ROW_HEIGHT[device] });
+    rows[`--ad-row-${device}`] = `${Math.max(0, ...items.map((item) => item.height))}px`;
+  }
+
+  return (
+    <TickerBand slot={slot}>
+      <div className="ad-ticker ad-ticker-reserve" style={rows} />
+    </TickerBand>
   );
 }
 
@@ -202,30 +295,30 @@ function AdTicker({ ads, slot, width, height, onFail }) {
   );
 
   return (
-    <div className="ad-ticker-band" data-ad-placement={slot}>
-      <div className="container">
-        <span className="ad-slot-label">Sponsored</span>
-        <div className="ad-ticker" role="region" aria-label="Advertisements">
-          <div className="ad-ticker-track" style={{ animationDuration: `${layout.duration}s` }}>
-            {half(false)}
-            {half(true)}
-          </div>
+    <TickerBand slot={slot}>
+      <div className="ad-ticker" role="region" aria-label="Advertisements">
+        <div className="ad-ticker-track" style={{ animationDuration: `${layout.duration}s` }}>
+          {half(false)}
+          {half(true)}
         </div>
       </div>
-    </div>
+    </TickerBand>
   );
 }
 
 // layout="grid" lays the ads out like the site's 3-column card grids (1-3 ads,
 // each filling one card-sized cell) instead of stacking them centred.
+// `priority` loads the banner straight away (use it only at the top of a page).
 // `onResolved(hasAds)` reports whether a banner is on offer here (used by
 // AdsterraAlternate to know whether there is anything to take turns with).
-export default function AdSlot({ slot, contained = false, layout = "stack", className = "", fallback = null, onResolved }) {
+export default function AdSlot({ slot, contained = false, layout = "stack", className = "", fallback = null, initial = null, priority = false, onResolved }) {
   const anchorRef = useRef(null);
-  const [view, setView] = useState({ mode: "static", ads: [], width: 0, device: "desktop", max: 1, rotates: false });
+  const [view, setView] = useState(() => viewFromServer(initial));
   const [failed, setFailed] = useState({});
   const [tick, setTick] = useState(0);
   const hoveredRef = useRef(false);
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
 
   useEffect(() => {
     let cancelled = false;
@@ -239,21 +332,24 @@ export default function AdSlot({ slot, contained = false, layout = "stack", clas
       // A full-width ("contained") placement can use the page container's
       // width; anything else (a sidebar) is limited by the column it sits in.
       const availableWidth = contained
-        ? Math.min(viewport - 32, 1168)
+        ? Math.min(viewport - 32, CONTAINER_WIDTH)
         : anchor.parentElement?.clientWidth || viewport;
 
-      const slotConfig = config.slots?.[slot];
+      const served = initialRef.current;
+      const slotConfig = config ? config.slots?.[slot] : served;
       const device = deviceBucket(viewport);
 
       if (slotConfig?.mode === "ticker") {
-        setView({ mode: "ticker", ads: selectTickerAds(slotConfig, { device }), width: availableWidth, device });
+        setView({ ...NOTHING_YET, mode: "ticker", ads: selectTickerAds(slotConfig, { device }), width: availableWidth, device, resolved: true });
         return;
       }
 
-      const ordered = orderAds(slotConfig, {
+      // A server-rendered placement keeps the server's order (rotation still
+      // moves on from there); the others start somewhere new on each visit.
+      const ordered = orderAds(served && slotConfig ? { ...slotConfig, rotation: "off" } : slotConfig, {
         device,
         availableWidth,
-        lastShownId: readLastShown(slot),
+        lastShownId: served ? null : readLastShown(slot),
       });
       if (ordered.length > 0) writeLastShown(slot, ordered[0].id);
       setTick(0);
@@ -264,6 +360,7 @@ export default function AdSlot({ slot, contained = false, layout = "stack", clas
         device,
         max: slotShowCount(slotConfig, ordered.length),
         rotates: slotConfig?.rotation !== "off",
+        resolved: true,
       });
     }
 
@@ -310,9 +407,12 @@ export default function AdSlot({ slot, contained = false, layout = "stack", clas
 
   const visible = view.mode === "static" ? rotationWindow(pool, view.max, tick) : pool;
   const onFail = (id) => setFailed((previous) => ({ ...previous, [id]: true }));
+  const box = initial && view.max === 1 && pool.length > 0 ? steadyBox(pool) : null;
 
   let content = fallback;
-  if (visible.length > 0 && view.mode === "ticker") {
+  if (!view.resolved && usableOnServer(initial) && initial.mode === "ticker") {
+    content = <TickerReserve slot={slot} config={initial} />;
+  } else if (visible.length > 0 && view.mode === "ticker") {
     content = <AdTicker ads={visible} slot={slot} width={view.width} height={TICKER_ROW_HEIGHT[view.device]} onFail={onFail} />;
   } else if (visible.length > 0) {
     const grid = layout === "grid";
@@ -323,8 +423,8 @@ export default function AdSlot({ slot, contained = false, layout = "stack", clas
           onMouseEnter={() => { hoveredRef.current = true; }}
           onMouseLeave={() => { hoveredRef.current = false; }}
         >
-          {visible.map((ad) => (
-            <AdItem key={ad.id} ad={ad} slot={slot} onFail={onFail} fill={grid} />
+          {visible.map((ad, index) => (
+            <AdItem key={ad.id} ad={ad} slot={slot} onFail={onFail} fill={grid} box={box} priority={priority && index === 0} />
           ))}
         </aside>
       </div>

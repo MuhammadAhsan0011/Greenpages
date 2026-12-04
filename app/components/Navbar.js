@@ -94,6 +94,9 @@ export default function Navbar() {
             src={logo}
             alt="Green Pages PK — Your Business, Our Directory"
             className="logo-image"
+            // Shown 80px tall; without this the full 1777px file is requested.
+            width={161}
+            height={80}
             priority
           />
         </Link>
@@ -104,14 +107,11 @@ export default function Navbar() {
           className="nav-toggle-checkbox"
           aria-hidden="true"
         />
-        <label
-          htmlFor="nav-toggle"
-          className="nav-toggle-label"
-          aria-label="Toggle navigation menu"
-        >
+        <label htmlFor="nav-toggle" className="nav-toggle-label">
           <span></span>
           <span></span>
           <span></span>
+          <em className="visually-hidden">Toggle navigation menu</em>
         </label>
 
         <nav className="main-nav" aria-label="Primary">

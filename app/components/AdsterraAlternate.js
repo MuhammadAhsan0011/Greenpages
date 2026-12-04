@@ -18,8 +18,8 @@ import AdSlot from "./AdSlot";
 
 const TURN_MS = 15 * 1000;
 
-export default function AdsterraAlternate({ slot, className = "", children }) {
-  const [hasOwn, setHasOwn] = useState(false);
+export default function AdsterraAlternate({ slot, className = "", initial = null, children }) {
+  const [hasOwn, setHasOwn] = useState(Boolean(initial?.ads?.length));
   const [showOwn, setShowOwn] = useState(false);
   const hoveredRef = useRef(false);
 
@@ -45,11 +45,11 @@ export default function AdsterraAlternate({ slot, className = "", children }) {
 
   return (
     <>
-      <div className={`${className}${showOwn ? " ad-alt-off" : ""}`.trim()} {...hover}>
+      <div className={`${className}${hasOwn ? " ad-alt" : ""}${showOwn ? " ad-alt-off" : ""}`.trim()} {...hover}>
         {children}
       </div>
-      <div className={`${className}${showOwn ? "" : " ad-alt-off"}`.trim()} {...hover}>
-        <AdSlot slot={slot} onResolved={setHasOwn} />
+      <div className={`${className}${hasOwn ? " ad-alt" : ""}${showOwn ? "" : " ad-alt-off"}`.trim()} {...hover}>
+        <AdSlot slot={slot} initial={initial} onResolved={setHasOwn} />
       </div>
     </>
   );

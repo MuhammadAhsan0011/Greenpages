@@ -1,0 +1,18 @@
+# Green Pages PK
+
+> Pakistan's business directory and in-house digital marketing agency: search local businesses by category and city, find jobs and products, and read practical articles.
+
+## Main pages
+
+- [Business directory](https://www.greenpagespk.com/businesses): businesses across Pakistan by category and city
+- [Jobs](https://www.greenpagespk.com/jobs): job listings by category and city
+- [Products](https://www.greenpagespk.com/products): products listed by businesses
+- [Blog](https://www.greenpagespk.com/blog): articles on business, technology, marketing and more
+- [Services](https://www.greenpagespk.com/services): digital marketing services
+- [Pricing](https://www.greenpagespk.com/pricing): listing and publisher plans
+
+## Company
+
+- [About](https://www.greenpagespk.com/about)
+- [Contact](https://www.greenpagespk.com/contact)
+- [Sitemap](https://www.greenpagespk.com/sitemap.xml)

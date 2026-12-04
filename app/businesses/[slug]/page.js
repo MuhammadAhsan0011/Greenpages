@@ -543,7 +543,7 @@ export default async function BusinessProfilePage({ params, searchParams }) {
                           alt=""
                           aria-hidden="true"
                           fill
-                          sizes="240px"
+                          sizes="64px"
                           className="listing-gallery-bg"
                           style={{ objectFit: "cover" }}
                         />

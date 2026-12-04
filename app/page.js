@@ -1,4 +1,5 @@
 import AdSlot from "@/app/components/AdSlot";
+import ServerAdSlot from "@/app/components/ServerAdSlot";
 import Image from "next/image";
 import Link from "next/link";
 import Button from "./components/Button";
@@ -181,7 +182,8 @@ export default async function HomePage() {
               src={pkHeroPhoto}
               alt="Minar-e-Pakistan and a waving Pakistan flag against the Karachi skyline"
               priority
-              sizes="(max-width: 900px) 100vw, 560px"
+              fetchPriority="high"
+              sizes="(max-width: 900px) calc(100vw - 48px), 486px"
             />
           </div>
         </div>
@@ -307,7 +309,7 @@ export default async function HomePage() {
 
       {/* Sitewide scrolling row of own banners: one placement, shown on every page that
           has this slot (Home, About, Services, Businesses). Renders nothing with no ad. */}
-      <AdSlot slot="businesses-ticker" contained />
+      <ServerAdSlot slot="businesses-ticker" contained />
 
       <section aria-labelledby="categories-heading">
         <div className="container">

@@ -1,4 +1,4 @@
-import AdSlot from "@/app/components/AdSlot";
+import ServerAdSlot from "@/app/components/ServerAdSlot";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -414,7 +414,7 @@ export default async function BusinessesPage({ searchParams }) {
 
       {/* Scrolling row of own banners (Advertisement Manager). Renders nothing when
           no ad is eligible - there is deliberately no city row behind it any more. */}
-      <AdSlot slot="businesses-ticker" contained />
+      <ServerAdSlot slot="businesses-ticker" contained />
 
       <section aria-labelledby="browse-category-heading">
         <div className="container">

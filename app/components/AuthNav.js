@@ -22,7 +22,12 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+
+// Supabase's browser library is about 50KB. A visitor with no session cookie is
+// signed out, so it is only downloaded for someone who has one.
+function hasSessionCookie() {
+  return /(^|;\s*)sb-[^=;]*-auth-token/.test(document.cookie);
+}
 
 const PLAN_LABELS = {
   free: "Free",
@@ -37,13 +42,27 @@ export default function AuthNav() {
   const menuRef = useRef(null);
   const router = useRouter();
   const pathname = usePathname();
-  const supabase = createClient();
+  const [supabase, setSupabase] = useState(null);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUser(data.user ?? null));
-  }, [supabase, pathname]);
+    if (!hasSessionCookie()) {
+      setUser(null);
+      return undefined;
+    }
+    let cancelled = false;
+    import("@/utils/supabase/client").then(({ createClient }) => {
+      if (cancelled) return;
+      const client = createClient();
+      setSupabase(client);
+      client.auth.getUser().then(({ data }) => setUser(data.user ?? null));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   useEffect(() => {
+    if (!supabase) return undefined;
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -54,7 +73,7 @@ export default function AuthNav() {
   }, [supabase]);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !supabase) {
       setBusiness(null);
       return;
     }
@@ -84,13 +103,11 @@ export default function AuthNav() {
     router.refresh();
   }
 
-  if (user === undefined) {
-    return null;
-  }
-
-  if (user === null) {
+  // Until the session is known the button holds its place (invisibly), so the
+  // menu doesn't shift when it appears.
+  if (!user) {
     return (
-      <li>
+      <li style={user === undefined ? { visibility: "hidden" } : undefined}>
         <Link href="/login" className="btn btn-secondary btn-sm">
           Login / Register
         </Link>

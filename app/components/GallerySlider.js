@@ -38,7 +38,7 @@ export default function GallerySlider({ images, alt }) {
         alt=""
         aria-hidden="true"
         fill
-        sizes="(max-width: 900px) 100vw, 480px"
+        sizes="64px"
         className="listing-gallery-bg"
         style={{ objectFit: "cover" }}
       />

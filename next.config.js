@@ -64,6 +64,29 @@ const nextConfig = {
   async redirects() {
     return [...categoryRedirects, ...retiredPostRedirects];
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // HTTPS only. 30 days to start with; raise it once SSL renewals on
+          // the host have proven reliable.
+          { key: "Strict-Transport-Security", value: "max-age=2592000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // No other site may frame this one. (A script policy is left out on
+          // purpose: it would break the ad networks.)
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
+        // Files in public/images are otherwise re-checked on every visit.
+        source: "/images/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      },
+    ];
+  },
   reactStrictMode: true,
   experimental: {
     serverActions: {
@@ -75,13 +98,12 @@ const nextConfig = {
     },
   },
   images: {
-    // Vercel's free plan caps Image Optimization transformations, and every
-    // unique width/quality combo is a separate transformation. Fewer
-    // breakpoints and a longer cache keep the count well under that cap
-    // without turning optimization off for the whole site.
-    deviceSizes: [640, 828, 1080, 1200, 1920],
-    imageSizes: [96, 256, 384],
-    minimumCacheTTL: 604800,
+    // Enough widths that cards, ads and phones get a file close to the size
+    // they show. Each width is generated once on the server and then cached;
+    // uploads get unique file names, so a long cache is safe.
+    deviceSizes: [384, 640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [64, 96, 192, 256],
+    minimumCacheTTL: 2678400,
     qualities: [75],
     // This project's decorative illustrations are local SVG files, so SVG
     // support has to be explicitly enabled for next/image's optimizer.

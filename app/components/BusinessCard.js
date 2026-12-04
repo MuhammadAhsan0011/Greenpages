@@ -30,7 +30,7 @@ export default function BusinessCard({ business }) {
       </div>
       <p>{business.description}</p>
       <Link href={`/businesses/${business.slug}`} className="service-link">
-        View Profile →
+        View Profile<span className="visually-hidden"> of {business.name}</span> →
       </Link>
     </article>
   );

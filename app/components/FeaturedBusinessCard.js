@@ -21,7 +21,8 @@ export default function FeaturedBusinessCard({ business, rating }) {
               alt=""
               aria-hidden="true"
               fill
-              sizes="(max-width: 700px) 100vw, 320px"
+              // Only a blurred backdrop, so a tiny copy is enough.
+              sizes="64px"
               className="listing-gallery-bg"
               style={{ objectFit: "cover" }}
             />
@@ -54,7 +55,7 @@ export default function FeaturedBusinessCard({ business, rating }) {
           </p>
         )}
         <Link href={`/businesses/${business.slug}`} className="service-link">
-          View Profile →
+          View Profile<span className="visually-hidden"> of {business.name}</span> →
         </Link>
       </div>
     </article>
