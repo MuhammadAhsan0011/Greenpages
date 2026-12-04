@@ -234,8 +234,7 @@ export async function updateProduct(productId, prevState, formData) {
     .maybeSingle();
   if (!existing || existing.seller_id !== user.id) redirect("/account/products");
 
-  const { data: { user: seller } } = await supabase.auth.getUser();
-  if (seller && (await getOwnSellerProfile(supabase, seller.id)).profile?.is_blocked) {
+  if ((await getOwnSellerProfile(supabase, user.id)).profile?.is_blocked) {
     return { error: "Your seller account has been blocked. Please contact Green Pages." };
   }
 
