@@ -207,7 +207,7 @@ export default async function ProductDetailPage({ params, searchParams }) {
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noopener noreferrer nofollow"
                     >
                       Open in Google Maps →
                     </a>
