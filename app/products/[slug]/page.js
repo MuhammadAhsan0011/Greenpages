@@ -9,6 +9,7 @@ import {
   productAvailabilityLabel,
   productConditionLabel,
 } from "../../data/productOptions";
+import { PRODUCT_CARD_COLUMNS, sellerPath } from "@/lib/sellerProducts";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import GallerySlider from "../../components/GallerySlider";
 import ProductDescription from "../../components/ProductDescription";
@@ -92,7 +93,18 @@ export default async function ProductDetailPage({ params, searchParams }) {
     .order("published_at", { ascending: false })
     .limit(4);
 
+  // The same seller's other live products (4 shown, all counted).
+  const { data: sellerRows, count: sellerOthers } = await supabase
+    .from("products")
+    .select(PRODUCT_CARD_COLUMNS, { count: "exact" })
+    .eq("status", "published")
+    .eq("seller_id", product.seller_id)
+    .neq("id", product.id)
+    .order("published_at", { ascending: false })
+    .limit(4);
+
   const isSold = product.status === "sold";
+  const sellerLive = (sellerOthers ?? 0) + (product.status === "published" ? 1 : 0);
   const images = product.image_urls ?? [];
   const tags = (product.tags ?? "")
     .split(",")
@@ -198,7 +210,9 @@ export default async function ProductDetailPage({ params, searchParams }) {
                   </span>
                   <div>
                     <span className="product-seller-label">Seller</span>
-                    <strong>{product.company_name || "Private seller"}</strong>
+                    <Link href={sellerPath(product.seller_id)} className="product-seller-name">
+                      {product.company_name || "Private seller"}
+                    </Link>
                   </div>
                 </div>
                 {location && (
@@ -213,6 +227,9 @@ export default async function ProductDetailPage({ params, searchParams }) {
                     </a>
                   </p>
                 )}
+                <Link href={sellerPath(product.seller_id)} className="btn btn-secondary btn-sm product-seller-all">
+                  {sellerLive > 1 ? `View all ${sellerLive} products` : "View seller profile"}
+                </Link>
               </div>
 
               <div className="product-card-panel product-safety">
@@ -255,6 +272,26 @@ export default async function ProductDetailPage({ params, searchParams }) {
           </div>
         </div>
       </section>
+
+      {sellerRows && sellerRows.length > 0 && (
+        <section aria-labelledby="seller-products-heading">
+          <div className="container">
+            <div className="section-header-row">
+              <div className="section-header">
+                <h2 id="seller-products-heading">More from this seller</h2>
+              </div>
+              <Link href={sellerPath(product.seller_id)} className="service-link">
+                View all {sellerLive} products →
+              </Link>
+            </div>
+            <div className="product-grid">
+              {sellerRows.map((other) => (
+                <ProductCard product={other} key={other.id} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {relatedRows && relatedRows.length > 0 && (
         <section className="section-alt" aria-labelledby="related-products-heading">

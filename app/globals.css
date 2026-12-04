@@ -7091,3 +7091,49 @@ article.service-section h2 {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Product seller page ---------- */
+.product-seller-name {
+  display: block;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  overflow-wrap: anywhere;
+}
+
+.product-seller-all {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.seller-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.seller-header-avatar {
+  width: 68px;
+  height: 68px;
+  font-size: 1.7rem;
+}
+
+.seller-header h1 {
+  font-size: 1.6rem;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+
+.seller-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.seller-heading {
+  font-size: 1.3rem;
+  margin: 32px 0 16px;
+}

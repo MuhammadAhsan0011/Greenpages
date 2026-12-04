@@ -4,6 +4,7 @@ import {
   normalizeDbArticle,
 } from "./data/blog";
 import { getBlogTaxonomyStrict } from "./data/blogTaxonomy";
+import { countSellers, sellerPath } from "@/lib/sellerProducts";
 import { getNamesUnderParent } from "@/lib/taxonomy";
 import { PK_CITIES } from "./data/directoryCities";
 import { getAllParents as getAllBusinessParents, getAllChildren as getAllBusinessChildren } from "./data/businessCategories";
@@ -50,6 +51,7 @@ export default async function sitemap() {
     { data: articleRows, error: articleError },
     jobCategories,
     { data: jobRows, error: jobError },
+    { data: productRows, error: productError },
   ] = await Promise.all([
     supabase
       .from("businesses")
@@ -64,6 +66,7 @@ export default async function sitemap() {
     // drags every job's full description along and makes the response large
     // enough to get cut off on a slow connection.
     supabase.from("jobs").select("slug, created_at, status, category_id, city"),
+    supabase.from("products").select("seller_id, status, published_at").eq("status", "published"),
   ]);
 
   // Never publish a sitemap built from a partial result: a failed query
@@ -73,6 +76,7 @@ export default async function sitemap() {
     ["businesses", businessError],
     ["articles", articleError],
     ["jobs", jobError],
+    ["products", productError],
   ].find(([, err]) => err);
   if (failed) throw new Error(`sitemap: ${failed[0]} query failed: ${failed[1].message}`);
 
@@ -128,6 +132,16 @@ export default async function sitemap() {
     changeFrequency: "monthly",
     priority: 0.6,
   }));
+
+  // --- Product seller pages (same indexing threshold as every archive) ---
+  const sellerRoutes = countSellers(productRows ?? [])
+    .filter(({ count }) => getArchiveRobots(count).index)
+    .map(({ sellerId, latest }) => ({
+      url: `${siteUrl}${sellerPath(sellerId)}`,
+      lastModified: new Date(latest),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    }));
 
   // --- Blog category archives ---
   const { getAllParents: getAllBlogParents, getAllChildren: getAllBlogChildren } = await getBlogTaxonomyStrict();
@@ -286,5 +300,6 @@ export default async function sitemap() {
     ...jobCityCategoryRoutes,
     ...jobCategoryParentRoutes,
     ...jobCategoryChildRoutes,
+    ...sellerRoutes,
   ];
 }
