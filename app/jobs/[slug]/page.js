@@ -6,7 +6,7 @@ import { createClient } from "@/utils/supabase/server";
 import { isPublishedJob, isAcceptingApplications } from "@/lib/seo/jobListings";
 import { buildJobPostingSchema } from "@/lib/seo/jobSchema";
 import { SITE_URL } from "@/lib/site";
-import { fetchActiveJobCategories, buildJobCategoryTree } from "@/lib/jobCategories";
+import { fetchActiveJobCategories, buildJobCategoryTree, JOB_CARD_COLUMNS } from "@/lib/jobCategories";
 import { employmentTypeLabel, workModeLabel, experienceLevelLabel, formatSalary } from "../../data/jobOptions";
 import { formatRelativeTime } from "@/lib/relativeTime";
 import Breadcrumbs from "../../components/Breadcrumbs";
@@ -88,7 +88,7 @@ export default async function JobDetailPage({ params, searchParams }) {
       user
         ? supabase.from("job_applications").select("id, status").eq("applicant_id", user.id).eq("job_id", job.id).maybeSingle()
         : Promise.resolve({ data: null }),
-      publicClient.from("jobs").select("*").eq("category_id", job.category_id).neq("id", job.id).limit(8),
+      publicClient.from("jobs").select(JOB_CARD_COLUMNS).eq("category_id", job.category_id).neq("id", job.id).limit(8),
     ]);
 
   const categoryTree = buildJobCategoryTree(flatCategories);

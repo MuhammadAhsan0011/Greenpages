@@ -29,7 +29,9 @@ export async function uploadPublicImage(supabase, file, folder, userId) {
   const path = `${folder}/${userId}-${unique}.${extensionFor(file)}`;
   const { error } = await supabase.storage
     .from("uploads")
-    .upload(path, file, { contentType: file.type, upsert: true });
+    // Every upload gets a new file name, so it can be cached for a year instead
+    // of being fetched from Supabase again every hour.
+    .upload(path, file, { contentType: file.type, upsert: true, cacheControl: "31536000" });
 
   if (error) {
     return { error };

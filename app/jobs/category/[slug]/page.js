@@ -9,6 +9,7 @@ import {
   buildJobCategoryTree,
   findJobCategoryInTree,
   getJobCategoryIdsUnderParent,
+  JOB_CARD_COLUMNS,
 } from "@/lib/jobCategories";
 import { filterForCategory } from "@/lib/seo/jobListings";
 import { getArchiveRobots } from "@/lib/seo/indexing";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }) {
 
   const supabase = createPublicClient();
   const categoryIds = child ? [child.id] : getJobCategoryIdsUnderParent(parent);
-  const { data } = await supabase.from("jobs").select("*").in("category_id", categoryIds);
+  const { data } = await supabase.from("jobs").select(JOB_CARD_COLUMNS).in("category_id", categoryIds);
   const jobs = filterForCategory(data ?? [], categoryIds);
 
   const title = node.meta_title || `${node.name} Jobs in Pakistan | Green Pages`;
@@ -74,7 +75,7 @@ export default async function JobCategoryPage({ params }) {
   }
 
   const categoryIds = child ? [child.id] : getJobCategoryIdsUnderParent(parent);
-  const { data } = await supabase.from("jobs").select("*").in("category_id", categoryIds);
+  const { data } = await supabase.from("jobs").select(JOB_CARD_COLUMNS).in("category_id", categoryIds);
   const jobs = filterForCategory(data ?? [], categoryIds).sort((a, b) => {
     if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
     return new Date(b.published_at) - new Date(a.published_at);

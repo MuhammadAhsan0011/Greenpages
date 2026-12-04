@@ -1,4 +1,4 @@
-import Image from "next/image";
+import FallbackImage from "./FallbackImage";
 import Link from "next/link";
 import NoPhotoPlaceholder from "./NoPhotoPlaceholder";
 import { formatProductPrice, productConditionLabel } from "../data/productOptions";
@@ -8,9 +8,8 @@ import { formatRelativeTime } from "@/lib/relativeTime";
 // seller"/related rows, etc. The whole card is a single link (OLX-style)
 // so the entire tile is the tap target on mobile.
 //
-// `unoptimized`: every product image is capped at 1MB at upload time, so
-// serving them straight from Supabase Storage is fine and keeps a long
-// feed of thumbnails from hammering the app server's image optimizer.
+// Photos go through the image optimiser: a card shows a copy a fraction of
+// the upload's size, and Supabase is asked for the original only once.
 export default function ProductCard({ product }) {
   const cover = product.image_urls?.[0];
   const isSold = product.status === "sold";
@@ -20,13 +19,12 @@ export default function ProductCard({ product }) {
     <Link href={`/products/${product.slug}`} className="product-card">
       <div className="product-card-media">
         {cover ? (
-          <Image
+          <FallbackImage
             src={cover}
             alt={product.title}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
             style={{ objectFit: "cover" }}
-            unoptimized
           />
         ) : (
           <NoPhotoPlaceholder />

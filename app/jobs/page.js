@@ -10,6 +10,7 @@ import {
   buildJobCategoryTree,
   findJobCategoryInTree,
   getJobCategoryIdsUnderParent,
+  JOB_CARD_COLUMNS,
 } from "@/lib/jobCategories";
 import { isPublishedJob, matchesCity, matchesCategoryIds } from "@/lib/seo/jobListings";
 import { PK_CITIES } from "../data/directoryCities";
@@ -115,7 +116,7 @@ export default async function JobsPage({ searchParams }) {
     fetchActiveJobCategories(supabase),
     supabase
       .from("jobs")
-      .select("*")
+      .select(JOB_CARD_COLUMNS)
       .eq("status", "published"),
   ]);
 

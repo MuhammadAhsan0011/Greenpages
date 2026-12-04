@@ -1,3 +1,4 @@
+import { JOB_CARD_COLUMNS } from "@/lib/jobCategories";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Button from "../../../components/Button";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }) {
   }
 
   const supabase = createPublicClient();
-  const { data } = await supabase.from("jobs").select("*").ilike("city", `%${city.name}%`);
+  const { data } = await supabase.from("jobs").select(JOB_CARD_COLUMNS).ilike("city", `%${city.name}%`);
   const jobs = filterForCity(data ?? [], city.name);
 
   const title = `Jobs in ${city.name}, Pakistan | Green Pages`;
@@ -57,7 +58,7 @@ export default async function JobsCityPage({ params }) {
   }
 
   const supabase = createPublicClient();
-  const { data } = await supabase.from("jobs").select("*").ilike("city", `%${city.name}%`);
+  const { data } = await supabase.from("jobs").select(JOB_CARD_COLUMNS).ilike("city", `%${city.name}%`);
 
   const jobs = filterForCity(data ?? [], city.name).sort((a, b) => {
     if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;

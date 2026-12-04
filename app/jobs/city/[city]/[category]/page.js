@@ -10,6 +10,7 @@ import {
   buildJobCategoryTree,
   findJobCategoryInTree,
   getJobCategoryIdsUnderParent,
+  JOB_CARD_COLUMNS,
 } from "@/lib/jobCategories";
 import { filterForCityCategory } from "@/lib/seo/jobListings";
 import { getArchiveRobots } from "@/lib/seo/indexing";
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }) {
   }
 
   const categoryIds = child ? [child.id] : getJobCategoryIdsUnderParent(parent);
-  const { data } = await supabase.from("jobs").select("*").ilike("city", `%${city.name}%`).in("category_id", categoryIds);
+  const { data } = await supabase.from("jobs").select(JOB_CARD_COLUMNS).ilike("city", `%${city.name}%`).in("category_id", categoryIds);
   const jobs = filterForCityCategory(data ?? [], city.name, categoryIds);
 
   const title = `${node.name} Jobs in ${city.name} | Green Pages`;
@@ -68,7 +69,7 @@ export default async function JobsCityCategoryPage({ params }) {
   }
 
   const categoryIds = child ? [child.id] : getJobCategoryIdsUnderParent(parent);
-  const { data } = await supabase.from("jobs").select("*").ilike("city", `%${city.name}%`).in("category_id", categoryIds);
+  const { data } = await supabase.from("jobs").select(JOB_CARD_COLUMNS).ilike("city", `%${city.name}%`).in("category_id", categoryIds);
 
   const jobs = filterForCityCategory(data ?? [], city.name, categoryIds).sort((a, b) => {
     if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
