@@ -7208,3 +7208,22 @@ article.service-section h2 {
   align-items: center;
   gap: 16px;
 }
+
+.seller-header {
+  flex-wrap: wrap;
+}
+
+.seller-header > div:not(.seller-contact) {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.seller-contact {
+  flex: 0 1 280px;
+}
+
+@media (max-width: 700px) {
+  .seller-contact {
+    flex-basis: 100%;
+  }
+}

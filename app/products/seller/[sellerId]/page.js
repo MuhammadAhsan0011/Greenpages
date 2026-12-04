@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { isUuid } from "@/lib/ads";
 import { getArchiveRobots } from "@/lib/seo/indexing";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
-import { describeSeller, fetchSeller, sellerPath } from "@/lib/sellerProducts";
+import { describeSeller, fetchSeller, sellerContact, sellerPath } from "@/lib/sellerProducts";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import ProductCard from "../../../components/ProductCard";
 import SellerAvatar from "../../../components/SellerAvatar";
@@ -44,6 +44,7 @@ export default async function SellerPage({ params }) {
   if (products.length === 0) notFound();
 
   const { name, photoUrl, companies, city, since } = describeSeller(products, business?.name, profile);
+  const contact = sellerContact(products);
   const live = products.filter((product) => product.status === "published");
   const sold = products.filter((product) => product.status === "sold");
   const sinceText = since ? new Date(since).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
@@ -82,6 +83,20 @@ export default async function SellerPage({ params }) {
                 {business && <Link href={`/businesses/${business.slug}`}>View business listing →</Link>}
               </p>
             </div>
+            {(contact.whatsapp || contact.phone) && (
+              <div className="product-contact-actions seller-contact">
+                {contact.whatsapp && (
+                  <a href={contact.whatsapp} className="btn btn-primary" target="_blank" rel="noopener noreferrer nofollow ugc">
+                    💬 WhatsApp
+                  </a>
+                )}
+                {contact.phone && (
+                  <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={`btn ${contact.whatsapp ? "btn-secondary" : "btn-primary"}`}>
+                    📞 Call {contact.phone}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           <h2 className="seller-heading">Products for sale</h2>
