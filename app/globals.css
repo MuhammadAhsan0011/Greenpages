@@ -137,8 +137,8 @@ button {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: saturate(180%) blur(8px);
+  /* Solid, so dark sections scrolling underneath never tint the header. */
+  background: #ffffff;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -157,7 +157,7 @@ button {
 }
 
 .logo-image {
-  height: 80px;
+  height: 56px;
   width: auto;
 }
 

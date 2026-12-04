@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import AuthNav from "./AuthNav";
 import NavAutoClose from "./NavAutoClose";
-import logo from "../../public/images/green-pages-logo.png";
+import logo from "../../public/images/green-pages-logo-transparent.png";
 
 // Server Component. The mobile menu open/close state is handled with a
 // pure CSS checkbox trick (see .nav-toggle-checkbox in globals.css)
@@ -94,9 +94,9 @@ export default function Navbar() {
             src={logo}
             alt="Green Pages PK — Your Business, Our Directory"
             className="logo-image"
-            // Shown 80px tall; without this the full 1777px file is requested.
-            width={161}
-            height={80}
+            // Shown 56px tall; without this the full-size file is requested.
+            width={162}
+            height={56}
             priority
           />
         </Link>
