@@ -41,6 +41,7 @@ export default function ProductCard({ product }) {
       <div className="product-card-body">
         <p className="product-card-price">{formatProductPrice(product)}</p>
         <h3 className="product-card-title">{product.title}</h3>
+        {product.company_name && <p className="product-card-company">{product.company_name}</p>}
         <p className="product-card-meta">
           <span>{productConditionLabel(product.condition)}</span>
           {product.city && <span>{product.city}</span>}

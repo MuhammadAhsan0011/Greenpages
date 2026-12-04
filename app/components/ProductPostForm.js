@@ -44,14 +44,14 @@ export default function ProductPostForm({ business, product }) {
 
         <div className="form-row">
           <div className="form-field">
-            <label htmlFor="companyName">Company / Seller *</label>
+            <label htmlFor="companyName">Company / Brand *</label>
             <input
               id="companyName"
               name="companyName"
               type="text"
               maxLength={150}
               defaultValue={product?.company_name ?? business?.name ?? ""}
-              placeholder="Enter company or seller name"
+              placeholder="Whose product is it? e.g. Honda, Unique, your shop name"
               required
             />
           </div>

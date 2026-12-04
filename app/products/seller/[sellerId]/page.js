@@ -1,11 +1,12 @@
 import { cache } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/utils/supabase/public";
 import { SITE_URL } from "@/lib/site";
 import { isUuid } from "@/lib/ads";
 import { getArchiveRobots } from "@/lib/seo/indexing";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
-import { PRODUCT_CARD_COLUMNS, describeSeller, sellerPath } from "@/lib/sellerProducts";
+import { describeSeller, fetchSeller, sellerPath } from "@/lib/sellerProducts";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import ProductCard from "../../../components/ProductCard";
 
@@ -13,26 +14,16 @@ export const revalidate = 60;
 
 // Everything this seller has made public: live products, plus sold ones so the
 // page still means something once the last item has gone.
-const getSellerProducts = cache(async (sellerId) => {
-  if (!isUuid(sellerId)) return [];
-  const { data, error } = await createPublicClient()
-    .from("products")
-    .select(`${PRODUCT_CARD_COLUMNS}, company_name`)
-    .eq("seller_id", sellerId)
-    .in("status", ["published", "sold"])
-    .order("published_at", { ascending: false })
-    .limit(200);
-  // A failed read must not be cached as "no such seller".
-  if (error) throw new Error(`seller products query failed: ${error.message}`);
-  return data ?? [];
-});
+const getSeller = cache(async (sellerId) =>
+  isUuid(sellerId) ? fetchSeller(createPublicClient(), sellerId) : { products: [], business: null }
+);
 
 export async function generateMetadata({ params }) {
   const { sellerId } = await params;
-  const products = await getSellerProducts(sellerId);
+  const { products, business } = await getSeller(sellerId);
   if (products.length === 0) return { title: "Seller Not Found" };
 
-  const { name, city } = describeSeller(products);
+  const { name, city } = describeSeller(products, business?.name);
   const live = products.filter((product) => product.status === "published").length;
   const title = `${name} — Products for Sale`;
   const description = `See all products listed by ${name}${city ? ` in ${city}` : ""} on Green Pages.`;
@@ -48,10 +39,10 @@ export async function generateMetadata({ params }) {
 
 export default async function SellerPage({ params }) {
   const { sellerId } = await params;
-  const products = await getSellerProducts(sellerId);
+  const { products, business } = await getSeller(sellerId);
   if (products.length === 0) notFound();
 
-  const { name, city, since } = describeSeller(products);
+  const { name, companies, city, since } = describeSeller(products, business?.name);
   const live = products.filter((product) => product.status === "published");
   const sold = products.filter((product) => product.status === "sold");
   const sinceText = since ? new Date(since).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null;
@@ -84,6 +75,12 @@ export default async function SellerPage({ params }) {
                   {live.length} {live.length === 1 ? "product" : "products"} for sale
                 </span>
                 {sinceText && <span>Selling since {sinceText}</span>}
+              </p>
+              <p className="seller-header-meta">
+                <span>
+                  Companies / brands: <strong>{companies.join(", ")}</strong>
+                </span>
+                {business && <Link href={`/businesses/${business.slug}`}>View business listing →</Link>}
               </p>
             </div>
           </div>

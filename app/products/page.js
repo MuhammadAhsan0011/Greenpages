@@ -70,7 +70,7 @@ export default async function ProductsPage({ searchParams }) {
     let q = supabase
       .from("products")
       .select(
-        "id, slug, title, price, price_currency, condition, availability, category, city, image_urls, status, published_at",
+        "id, slug, title, company_name, price, price_currency, condition, availability, category, city, image_urls, status, published_at",
         { count: "exact" }
       )
       .eq("status", "published");

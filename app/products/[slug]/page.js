@@ -9,7 +9,7 @@ import {
   productAvailabilityLabel,
   productConditionLabel,
 } from "../../data/productOptions";
-import { PRODUCT_CARD_COLUMNS, sellerPath } from "@/lib/sellerProducts";
+import { fetchSeller, sellerDisplayName, sellerPath } from "@/lib/sellerProducts";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import GallerySlider from "../../components/GallerySlider";
 import ProductDescription from "../../components/ProductDescription";
@@ -86,25 +86,21 @@ export default async function ProductDetailPage({ params, searchParams }) {
   const supabase = createPublicClient();
   const { data: relatedRows } = await supabase
     .from("products")
-    .select("id, slug, title, price, price_currency, condition, availability, city, image_urls, status, published_at")
+    .select("id, slug, title, company_name, price, price_currency, condition, availability, city, image_urls, status, published_at")
     .eq("status", "published")
     .eq("category", product.category)
     .neq("id", product.id)
     .order("published_at", { ascending: false })
     .limit(4);
 
-  // The same seller's other live products (4 shown, all counted).
-  const { data: sellerRows, count: sellerOthers } = await supabase
-    .from("products")
-    .select(PRODUCT_CARD_COLUMNS, { count: "exact" })
-    .eq("status", "published")
-    .eq("seller_id", product.seller_id)
-    .neq("id", product.id)
-    .order("published_at", { ascending: false })
-    .limit(4);
+  // Who is selling it, and their other live products (4 shown, all counted).
+  const seller = await fetchSeller(supabase, product.seller_id);
+  const sellerName = sellerDisplayName(seller.products, seller.business?.name);
+  const liveProducts = seller.products.filter((item) => item.status === "published");
+  const sellerRows = liveProducts.filter((item) => item.id !== product.id).slice(0, 4);
 
   const isSold = product.status === "sold";
-  const sellerLive = (sellerOthers ?? 0) + (product.status === "published" ? 1 : 0);
+  const sellerLive = liveProducts.length;
   const images = product.image_urls ?? [];
   const tags = (product.tags ?? "")
     .split(",")
@@ -113,6 +109,7 @@ export default async function ProductDetailPage({ params, searchParams }) {
 
   const location = [product.address, product.city].filter(Boolean).join(", ");
   const facts = [
+    ["Company / Brand", product.company_name],
     ["Category", productCategoryLabel(product.category)],
     ["Condition", productConditionLabel(product.condition)],
     ["Availability", isSold ? "Sold" : productAvailabilityLabel(product.availability)],
@@ -166,6 +163,9 @@ export default async function ProductDetailPage({ params, searchParams }) {
                   </span>
                 </div>
                 <h1>{product.title}</h1>
+                <p className="product-brand">
+                  Company / Brand: <strong>{product.company_name}</strong>
+                </p>
                 <p className="product-detail-price">{formatProductPrice(product)}</p>
 
                 {!isSold && (
@@ -206,12 +206,12 @@ export default async function ProductDetailPage({ params, searchParams }) {
               <div className="product-card-panel">
                 <div className="product-seller">
                   <span className="product-seller-avatar" aria-hidden="true">
-                    {(product.company_name || product.title).trim().charAt(0).toUpperCase()}
+                    {sellerName.charAt(0).toUpperCase()}
                   </span>
                   <div>
                     <span className="product-seller-label">Seller</span>
                     <Link href={sellerPath(product.seller_id)} className="product-seller-name">
-                      {product.company_name || "Private seller"}
+                      {sellerName}
                     </Link>
                   </div>
                 </div>

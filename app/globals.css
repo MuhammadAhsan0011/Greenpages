@@ -7137,3 +7137,28 @@ article.service-section h2 {
   font-size: 1.3rem;
   margin: 32px 0 16px;
 }
+
+.product-card-company {
+  margin: 2px 0 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-brand {
+  margin: -6px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.product-brand strong {
+  color: var(--color-primary-dark);
+}
+
+.seller-header-meta + .seller-header-meta {
+  margin-top: 4px;
+}
