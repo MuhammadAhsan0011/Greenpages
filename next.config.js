@@ -88,6 +88,12 @@ const nextConfig = {
     ];
   },
   reactStrictMode: true,
+  webpack(config, { isServer }) {
+    // Next always ships polyfills (Array.at, Object.hasOwn, ...) that every
+    // browser since 2022 has built in. Leave them out of the browser bundle.
+    if (!isServer) config.resolve.alias["../build/polyfills/polyfill-module"] = false;
+    return config;
+  },
   experimental: {
     serverActions: {
       // Next.js defaults Server Action request bodies to 1MB, which is too

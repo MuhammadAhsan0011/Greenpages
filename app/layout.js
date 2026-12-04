@@ -11,6 +11,7 @@ import { getAdSlotConfig } from "@/lib/adsServer";
 import { SITE_URL } from "@/lib/site";
 
 const GA_MEASUREMENT_ID = "G-E22PSF8FHE";
+const ADSENSE_CLIENT = "ca-pub-3259059838058421";
 
 const siteUrl = SITE_URL;
 const siteName = "Green Pages";
@@ -125,11 +126,9 @@ export default async function RootLayout({ children }) {
             non-standard "value" attribute, so this isn't done via metadata. */}
         <meta name="impact-site-verification" value="44df73c2-5abe-4ed2-a19c-8f35e1ba3863" />
         <meta name="impact-site-verification" value="ebc0401f-309c-43da-bd81-b04703f80bf5" />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3259059838058421"
-          crossOrigin="anonymous"
-        />
+        {/* Names the AdSense account in the HTML itself; the ad script is
+            added after the page has loaded (see "adsense" below). */}
+        <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
         {/* Adsterra Social Bar — sitewide overlay unit, no content placement
             needed (unlike the Native Banner/iframe banner units below it in
             the Adsterra dashboard, which render into a specific container
@@ -148,6 +147,17 @@ export default async function RootLayout({ children }) {
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
+        {/* Google AdSense, added once the page has loaded. Injected by hand
+            because AdSense rejects the extra attribute next/script adds. */}
+        <Script id="adsense" strategy="lazyOnload">
+          {`
+            var s = document.createElement('script');
+            s.async = true;
+            s.crossOrigin = 'anonymous';
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';
+            document.head.appendChild(s);
+          `}
+        </Script>
         {/* Google Analytics — loaded once the page itself has finished, so its
             script doesn't compete with the content. */}
         <Script

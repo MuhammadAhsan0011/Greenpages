@@ -22,6 +22,8 @@ test -f deploy-stage/.next/BUILD_ID
 chmod -R u=rwX,go=rX deploy-stage
 cd greenpages
 rm -rf .next.old && mv .next .next.old && mv ~/deploy-stage/.next ./.next
+# Keep already-resized images, so they are not all fetched again after a deploy.
+if [ -d .next.old/cache/images ]; then mkdir -p .next/cache && rm -rf .next/cache/images && mv .next.old/cache/images .next/cache/images; fi
 cp -r ~/deploy-stage/public/. ./public/
 cp ~/deploy-stage/server.js ~/deploy-stage/next.config.js ~/deploy-stage/package.json ~/deploy-stage/package-lock.json ./
 mkdir -p tmp && touch tmp/restart.txt
