@@ -4,6 +4,11 @@
 // upload gating, every directory/homepage listing sort, /admin, and the
 // public listing card/detail components. A price, label, or capability
 // change never needs updating in more than one place.
+// The limited-time offers (Verified, Publisher Featured) run until the end of
+// 31 December 2026, Pakistan time. Only the countdown reads this; the prices
+// themselves are edited below when the offer is over.
+export const OFFER_ENDS_AT = "2026-12-31T23:59:59+05:00";
+
 export const PLAN_PRICING = {
   free: { name: "Basic", price: "Rs. 0", period: "forever" },
   // originalPrice is shown struck through next to price, with offer as a
@@ -116,8 +121,11 @@ export const PUBLISHER_PLAN_PRICING = {
     originalPrice: "Rs. 3,000",
     offer: "50% OFF · Limited Time Offer",
     period: "per year",
+    // Monthly rate = the yearly rate / 12 (and the struck-through one likewise).
+    monthlyPrice: "Rs. 125",
+    monthlyOriginalPrice: "Rs. 250",
   },
-  sponsored: { name: "Sponsored", price: "Rs. 6,000", period: "per year" },
+  sponsored: { name: "Sponsored", price: "Rs. 6,000", period: "per year", monthlyPrice: "Rs. 500" },
 };
 
 export const PUBLISHER_PLAN_IDS = Object.keys(PUBLISHER_PLAN_PRICING);

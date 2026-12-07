@@ -16,6 +16,8 @@ import {
 } from "../data/plans";
 import SubmitButton from "../components/SubmitButton";
 import PricingComparisonTable from "../components/PricingComparisonTable";
+import OfferCountdown from "../components/OfferCountdown";
+import BillingToggle from "../components/BillingToggle";
 
 const WHATSAPP_NUMBER = "923032672509";
 
@@ -121,6 +123,7 @@ const publisherPackages = [
     name: PUBLISHER_PLAN_LABELS.basic,
     price: PUBLISHER_PLAN_PRICING.basic.price,
     period: PUBLISHER_PLAN_PRICING.basic.period,
+    free: true,
     description: "Start publishing articles right away.",
     features: [
       `${PUBLISHER_SUBMISSION_LIMITS.basic.maxArticles} article every ${PUBLISHER_SUBMISSION_LIMITS.basic.windowLabel}`,
@@ -135,6 +138,8 @@ const publisherPackages = [
     originalPrice: PUBLISHER_PLAN_PRICING.featured.originalPrice,
     offer: PUBLISHER_PLAN_PRICING.featured.offer,
     period: PUBLISHER_PLAN_PRICING.featured.period,
+    monthlyPrice: PUBLISHER_PLAN_PRICING.featured.monthlyPrice,
+    monthlyOriginalPrice: PUBLISHER_PLAN_PRICING.featured.monthlyOriginalPrice,
     description: "Publish daily and reach more readers.",
     features: [
       `Everything in ${PUBLISHER_PLAN_LABELS.basic}`,
@@ -150,6 +155,7 @@ const publisherPackages = [
     name: PUBLISHER_PLAN_LABELS.sponsored,
     price: PUBLISHER_PLAN_PRICING.sponsored.price,
     period: PUBLISHER_PLAN_PRICING.sponsored.period,
+    monthlyPrice: PUBLISHER_PLAN_PRICING.sponsored.monthlyPrice,
     description: "Maximum publishing frequency for active brands.",
     features: [
       `Everything in ${PUBLISHER_PLAN_LABELS.featured}`,
@@ -242,6 +248,7 @@ export default async function PricingPage({ searchParams }) {
                   <span className="pricing-tagline">{pkg.tagline}</span>
                   <h3>{pkg.name}</h3>
                   {pkg.offer && <span className="plan-offer-tag">{pkg.offer}</span>}
+                  {pkg.offer && <OfferCountdown />}
                   <p className="pricing-amount">
                     {pkg.originalPrice && (
                       <s className="pricing-original-price">{pkg.originalPrice}</s>
@@ -315,7 +322,7 @@ export default async function PricingPage({ searchParams }) {
         <div className="container">
           <h2 id="publisher-plans-heading">Publisher Plans</h2>
           <p className="hero-description">
-            A separate annual plan for how often you can submit articles —
+            A separate plan, billed monthly or yearly, for how often you can submit articles —
             your business listing package above doesn&apos;t change this.
           </p>
 
@@ -327,6 +334,7 @@ export default async function PricingPage({ searchParams }) {
             </p>
           )}
 
+          <BillingToggle>
           <div className="grid grid-3 pricing-grid">
             {publisherPackages.map((pkg) => {
               const isCurrentPlan = (author?.publisher_plan ?? "basic") === pkg.id;
@@ -342,13 +350,30 @@ export default async function PricingPage({ searchParams }) {
                   {pkg.highlight && <span className="pricing-badge">Most Popular</span>}
                   <h3>{pkg.name}</h3>
                   {pkg.offer && <span className="plan-offer-tag">{pkg.offer}</span>}
-                  <p className="pricing-amount">
-                    {pkg.originalPrice && (
-                      <s className="pricing-original-price">{pkg.originalPrice}</s>
-                    )}
-                    {pkg.price}
-                    <span>{pkg.period}</span>
-                  </p>
+                  {pkg.offer && <OfferCountdown />}
+                  {pkg.free ? (
+                    <p className="pricing-amount">
+                      {pkg.price}
+                      <span>{pkg.period}</span>
+                    </p>
+                  ) : (
+                    <>
+                      <p className="pricing-amount billing-yearly">
+                        {pkg.originalPrice && (
+                          <s className="pricing-original-price">{pkg.originalPrice}</s>
+                        )}
+                        {pkg.price}
+                        <span>/ year</span>
+                      </p>
+                      <p className="pricing-amount billing-monthly">
+                        {pkg.monthlyOriginalPrice && (
+                          <s className="pricing-original-price">{pkg.monthlyOriginalPrice}</s>
+                        )}
+                        {pkg.monthlyPrice}
+                        <span>/ month</span>
+                      </p>
+                    </>
+                  )}
                   <p className="pricing-description">{pkg.description}</p>
                   <ul className="pricing-features">
                     {pkg.features.map((feature) => (
@@ -393,6 +418,7 @@ export default async function PricingPage({ searchParams }) {
               );
             })}
           </div>
+          </BillingToggle>
         </div>
       </section>
 
