@@ -271,8 +271,10 @@ export default async function PricingPage({ searchParams }) {
                       Log In to Upgrade
                     </Link>
                   ) : !business ? (
-                    <Link href="/account/business" className="btn btn-primary">
-                      Create Business First
+                    // Carries the chosen package, so the new listing starts with this plan
+                    // requested instead of defaulting to Basic.
+                    <Link href={`/account/business?plan=${pkg.id}`} className="btn btn-primary">
+                      Create Business &amp; Request {pkg.name}
                     </Link>
                   ) : isCurrentPlan ? (
                     <span className="btn btn-secondary pricing-cta-disabled">

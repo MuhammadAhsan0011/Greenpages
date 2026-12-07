@@ -99,6 +99,8 @@ export default async function BusinessProfilePage({ searchParams }) {
   const params = await searchParams;
   const error = params?.error;
   const requestedStep = params?.step;
+  // Arriving from a package on /pricing: that package starts out chosen.
+  const preselectedPlan = params?.plan === "verified" || params?.plan === "featured" ? params.plan : "free";
 
   const supabase = await createClient();
   const {
@@ -236,7 +238,7 @@ export default async function BusinessProfilePage({ searchParams }) {
 
                     <div className="plan-choice-grid">
                       <label className="plan-choice-card">
-                        <input type="radio" name="requestedPlan" value="free" defaultChecked />
+                        <input type="radio" name="requestedPlan" value="free" defaultChecked={preselectedPlan === "free"} />
                         <span className="plan-choice-name">{PLAN_PRICING.free.name}</span>
                         <span className="plan-choice-price">
                           {PLAN_PRICING.free.price}
@@ -248,7 +250,7 @@ export default async function BusinessProfilePage({ searchParams }) {
                       </label>
 
                       <label className="plan-choice-card">
-                        <input type="radio" name="requestedPlan" value="verified" />
+                        <input type="radio" name="requestedPlan" value="verified" defaultChecked={preselectedPlan === "verified"} />
                         <span className="plan-choice-name">{PLAN_PRICING.verified.name}</span>
                         <span className="plan-choice-price">
                           <s className="plan-choice-original-price">{PLAN_PRICING.verified.originalPrice}</s>
@@ -263,7 +265,7 @@ export default async function BusinessProfilePage({ searchParams }) {
                       </label>
 
                       <label className="plan-choice-card">
-                        <input type="radio" name="requestedPlan" value="featured" />
+                        <input type="radio" name="requestedPlan" value="featured" defaultChecked={preselectedPlan === "featured"} />
                         <span className="plan-choice-name">{PLAN_PRICING.featured.name}</span>
                         <span className="plan-choice-price">
                           {PLAN_PRICING.featured.price}
