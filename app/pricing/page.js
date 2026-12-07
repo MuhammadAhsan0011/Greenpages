@@ -353,7 +353,8 @@ export default async function PricingPage({ searchParams }) {
                   {pkg.highlight && <span className="pricing-badge">Most Popular</span>}
                   <h3>{pkg.name}</h3>
                   {pkg.offer && <span className="plan-offer-tag">{pkg.offer}</span>}
-                  {pkg.offer && <OfferCountdown />}
+                  {/* The Sponsored offer has no end date, so no countdown there. */}
+                  {pkg.offer && pkg.id !== "sponsored" && <OfferCountdown />}
                   {pkg.free ? (
                     <p className="pricing-amount">
                       {pkg.price}
