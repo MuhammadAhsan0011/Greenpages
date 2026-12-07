@@ -154,8 +154,11 @@ const publisherPackages = [
     id: "sponsored",
     name: PUBLISHER_PLAN_LABELS.sponsored,
     price: PUBLISHER_PLAN_PRICING.sponsored.price,
+    originalPrice: PUBLISHER_PLAN_PRICING.sponsored.originalPrice,
+    offer: PUBLISHER_PLAN_PRICING.sponsored.offer,
     period: PUBLISHER_PLAN_PRICING.sponsored.period,
     monthlyPrice: PUBLISHER_PLAN_PRICING.sponsored.monthlyPrice,
+    monthlyOriginalPrice: PUBLISHER_PLAN_PRICING.sponsored.monthlyOriginalPrice,
     description: "Maximum publishing frequency for active brands.",
     features: [
       `Everything in ${PUBLISHER_PLAN_LABELS.featured}`,

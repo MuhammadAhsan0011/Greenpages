@@ -125,7 +125,15 @@ export const PUBLISHER_PLAN_PRICING = {
     monthlyPrice: "Rs. 125",
     monthlyOriginalPrice: "Rs. 250",
   },
-  sponsored: { name: "Sponsored", price: "Rs. 6,000", period: "per year", monthlyPrice: "Rs. 500" },
+  sponsored: {
+    name: "Sponsored",
+    price: "Rs. 4,800",
+    originalPrice: "Rs. 6,000",
+    offer: "20% OFF · Limited Time Offer",
+    period: "per year",
+    monthlyPrice: "Rs. 400",
+    monthlyOriginalPrice: "Rs. 500",
+  },
 };
 
 export const PUBLISHER_PLAN_IDS = Object.keys(PUBLISHER_PLAN_PRICING);
