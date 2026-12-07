@@ -10,13 +10,13 @@ import {
   buildJobCategoryTree,
   findJobCategoryInTree,
   getJobCategoryIdsUnderParent,
-  JOB_CARD_COLUMNS,
 } from "@/lib/jobCategories";
 import { isPublishedJob, matchesCity, matchesCategoryIds } from "@/lib/seo/jobListings";
 import { PK_CITIES } from "../data/directoryCities";
 import { EMPLOYMENT_TYPES, WORK_MODES, EXPERIENCE_LEVELS } from "../data/jobOptions";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/site";
+import { getPublishedJobRows } from "../data/directoryData";
 
 export const metadata = {
   title: "Find Jobs in Pakistan",
@@ -112,13 +112,7 @@ export default async function JobsPage({ searchParams }) {
 
   const supabase = createPublicClient();
 
-  const [flatCategories, { data: jobRows }] = await Promise.all([
-    fetchActiveJobCategories(supabase),
-    supabase
-      .from("jobs")
-      .select(JOB_CARD_COLUMNS)
-      .eq("status", "published"),
-  ]);
+  const [flatCategories, jobRows] = await Promise.all([fetchActiveJobCategories(supabase), getPublishedJobRows()]);
 
   const categoryTree = buildJobCategoryTree(flatCategories);
   const { parent: selectedParent, child: selectedChild } = categorySlug

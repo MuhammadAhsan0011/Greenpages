@@ -3,6 +3,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { clearSharedCaches } from "../data/sharedCache";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -39,7 +40,9 @@ async function generateUniqueCategorySlug(supabase, name) {
 
 function revalidateJobCategoryPaths() {
   revalidatePath("/admin/job-categories");
+  clearSharedCaches();
   revalidatePath("/jobs");
+  clearSharedCaches();
   revalidatePath("/jobs/post-job");
 }
 

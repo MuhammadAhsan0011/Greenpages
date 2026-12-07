@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { PLAN_IDS, PUBLISHER_PLAN_IDS } from "../data/plans";
 import { trimBusinessToPlan } from "@/lib/businessPlanTrim";
 import { clearPublishedArticles } from "../data/publishedArticles";
+import { clearSharedCaches } from "../data/sharedCache";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -35,6 +36,7 @@ export async function approveUpgrade(businessId, plan) {
     .eq("id", businessId);
 
   revalidatePath("/admin");
+  clearSharedCaches();
   revalidatePath("/businesses");
 }
 
@@ -68,6 +70,7 @@ export async function dismissRequest(businessId) {
   }
 
   revalidatePath("/admin");
+  clearSharedCaches();
   revalidatePath("/businesses");
 }
 
@@ -80,6 +83,7 @@ export async function publishListing(businessId) {
   await supabase.from("businesses").update({ needs_review: false }).eq("id", businessId);
 
   revalidatePath("/admin");
+  clearSharedCaches();
   revalidatePath("/businesses");
 }
 
@@ -101,6 +105,7 @@ export async function setPlan(formData) {
     .eq("id", businessId);
 
   revalidatePath("/admin");
+  clearSharedCaches();
   revalidatePath("/businesses");
 }
 
@@ -171,6 +176,7 @@ export async function approveReview(reviewId, businessSlug) {
   await supabase.from("reviews").update({ approved: true }).eq("id", reviewId);
 
   revalidatePath("/admin");
+  clearSharedCaches();
   revalidatePath("/reviews");
   revalidatePath("/");
   if (businessSlug) {
@@ -207,6 +213,7 @@ export async function deleteBusiness(businessId) {
   }
 
   revalidatePath("/admin");
+  clearSharedCaches();
   revalidatePath("/businesses");
 }
 
@@ -362,6 +369,7 @@ export async function deleteArticle(articleId) {
 function revalidateJobPaths(slug) {
   revalidatePath("/admin");
   revalidatePath("/admin/jobs");
+  clearSharedCaches();
   revalidatePath("/jobs");
   revalidatePath("/account/jobs");
   if (slug) revalidatePath(`/jobs/${slug}`);

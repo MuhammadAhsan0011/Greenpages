@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getParent, getChild } from "../data/businessCategories";
 import { isPaidPlan as computeIsPaidPlan, getPlanCapabilities, getPhotoLimit, getEntitledPlan, PLAN_LABELS } from "../data/plans";
+import { clearSharedCaches } from "../data/sharedCache";
 
 function slugify(name) {
   return name
@@ -400,6 +401,7 @@ export async function upsertBusiness(nextStep, formData) {
   }
 
   revalidatePath("/account");
+  clearSharedCaches();
   revalidatePath("/businesses");
   // A bound nextStep means this was an intermediate "Save & Continue" click
   // while editing an existing business — land back on the wizard at that

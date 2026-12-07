@@ -3,6 +3,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { clearSharedCaches } from "../data/sharedCache";
 
 // Anyone can submit a review — no sign-in required. Every submission starts
 // unapproved (approved: false) and only becomes publicly visible once the
@@ -65,6 +66,7 @@ export async function submitReviewInline(formData) {
     return { error: error.message };
   }
 
+  clearSharedCaches();
   revalidatePath("/reviews");
   return { success: true };
 }

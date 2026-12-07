@@ -7,11 +7,11 @@ import DirectoryListItem from "../components/DirectoryListItem";
 import SortSelect from "../components/SortSelect";
 import Breadcrumbs from "../components/Breadcrumbs";
 import AdsterraBanner from "../components/AdsterraBanner";
-import { createPublicClient } from "@/utils/supabase/public";
 import { getAllParents, getParent, resolveCategoryNodes } from "../data/businessCategories";
 import { PLAN_RANK } from "../data/plans";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/site";
+import { getDirectoryBusinesses, getApprovedRatings } from "../data/directoryData";
 
 export const metadata = {
   title: "Pakistan Business Directory",
@@ -95,29 +95,19 @@ export default async function BusinessesPage({ searchParams }) {
     }
   }
 
-  const supabase = createPublicClient();
-  let request = supabase.from("businesses").select("id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at");
+  // The whole list is shared in memory for a few minutes (see
+  // data/directoryData.js); the search below runs on it instead of asking the
+  // database again for every visit.
+  const [allBusinesses, reviewRows] = await Promise.all([getDirectoryBusinesses(), getApprovedRatings()]);
+  const allCategories = allBusinesses;
 
-  if (query) {
-    // Quoted per PostgREST's reserved-character rules: unescaped commas
-    // (e.g. searching the "Chemicals, Rubber & Plastics" category) would
-    // otherwise be parsed as separators between the OR conditions below.
-    const escaped = query.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    const term = `"%${escaped}%"`;
-    request = request.or(`name.ilike.${term},category.ilike.${term},city.ilike.${term}`);
-  }
-  if (city) {
-    request = request.ilike("city", `%${city}%`);
-  }
-  if (category) {
-    request = request.eq("category", category);
-  }
-
-  const [{ data }, { data: reviewRows }, { data: allCategories }] = await Promise.all([
-    request,
-    supabase.from("reviews").select("business_id, rating").eq("approved", true).not("business_id", "is", null),
-    supabase.from("businesses").select("category"),
-  ]);
+  const contains = (value, needle) => Boolean(value) && value.toLowerCase().includes(needle.toLowerCase());
+  const data = allBusinesses.filter(
+    (business) =>
+      (!query || contains(business.name, query) || contains(business.category, query) || contains(business.city, query)) &&
+      (!city || contains(business.city, city)) &&
+      (!category || business.category === category)
+  );
 
   const ratingsByBusiness = {};
   (reviewRows ?? []).forEach((row) => {

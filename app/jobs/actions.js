@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { fetchActiveJobCategories, buildJobCategoryTree, findJobCategoryInTree } from "@/lib/jobCategories";
 import { EMPLOYMENT_TYPES, WORK_MODES, EXPERIENCE_LEVELS } from "../data/jobOptions";
+import { clearSharedCaches } from "../data/sharedCache";
 
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 const ALLOWED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
@@ -291,6 +292,7 @@ export async function createJob(prevState, formData) {
 
   if (error) return fail(error.message);
 
+  clearSharedCaches();
   revalidatePath("/jobs");
   revalidatePath("/account/jobs");
   revalidatePath("/admin");
@@ -315,6 +317,7 @@ export async function closeOwnJob(jobId) {
 
   await supabase.from("jobs").update({ status: "closed" }).eq("id", jobId);
 
+  clearSharedCaches();
   revalidatePath("/jobs");
   revalidatePath("/account/jobs");
   if (job.slug) revalidatePath(`/jobs/${job.slug}`);
@@ -347,6 +350,7 @@ export async function deleteOwnJob(jobId) {
     await deletePublicImage(supabase, job.company_logo_url);
   }
 
+  clearSharedCaches();
   revalidatePath("/jobs");
   revalidatePath("/account/jobs");
   redirect("/account/jobs");
