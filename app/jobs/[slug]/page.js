@@ -18,7 +18,7 @@ import SaveJobButton from "../../components/SaveJobButton";
 import ShareButton from "../../components/ShareButton";
 import JobCard from "../../components/JobCard";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 async function getJob(slug) {
   const supabase = createPublicClient();

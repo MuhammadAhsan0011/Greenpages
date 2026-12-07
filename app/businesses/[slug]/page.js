@@ -18,7 +18,7 @@ import { PK_CITIES } from "../../data/directoryCities";
 import { normalizeSpaces } from "@/lib/text";
 import { PLAN_RANK, PLAN_LABELS, isPaidPlan as computeIsPaidPlan, getPlanCapabilities, getPhotoLimit } from "../../data/plans";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 const DAYS = [
   { key: "monday", label: "Monday" },

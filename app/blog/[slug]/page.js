@@ -57,7 +57,7 @@ const SIDEBAR_CATEGORIES_LIMIT = 8;
 // Revalidate periodically: static posts never change, but this also
 // resolves slugs that only exist in the database (user-submitted
 // articles), so those stay reasonably fresh once cached.
-export const revalidate = 600;
+export const revalidate = 3600;
 
 // Pre-renders every built-in static post at build time. Slugs that belong
 // to user-submitted articles aren't known at build time — Next.js renders

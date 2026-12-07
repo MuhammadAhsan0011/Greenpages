@@ -15,6 +15,7 @@ import { PLAN_RANK } from "./data/plans";
 import { createPublicClient } from "@/utils/supabase/public";
 import pkHeroPhoto from "../public/images/pakistan-hero-photo.png";
 import { getPublishedArticles } from "@/app/data/publishedArticles";
+import { getDirectoryBusinesses, getApprovedRatings } from "./data/directoryData";
 
 // Revalidates periodically so newly-featured articles/businesses show up
 // here without a rebuild, while the page stays cached/static like the rest
@@ -105,9 +106,8 @@ export default async function HomePage() {
   const [
     featuredArticles,
     { data: reviews },
-    { count: businessCount },
-    { data: allBusinesses },
-    { data: reviewRows },
+    allBusinesses,
+    reviewRows,
   ] = await Promise.all([
     getPublishedArticles().then((rows) =>
       rows
@@ -122,15 +122,14 @@ export default async function HomePage() {
       .eq("approved", true)
       .order("created_at", { ascending: false })
       .limit(3),
-    supabase.from("businesses").select("id", { count: "exact", head: true }),
-    // Only what the cards and counts read - not every description and detail.
-    supabase.from("businesses").select("id, slug, name, category, city, cover_image_url, logo_url, plan, needs_review, created_at"),
-    supabase.from("reviews").select("business_id, rating").eq("approved", true).not("business_id", "is", null),
+    // Shared in memory for a while (data/directoryData.js), not queried per page build.
+    getDirectoryBusinesses(),
+    getApprovedRatings(),
   ]);
 
   const featured = featuredArticles.map(normalizeDbArticle);
 
-  const featuredBusinesses = (allBusinesses ?? [])
+  const featuredBusinesses = allBusinesses
     .filter((business) => !business.needs_review)
     .sort((a, b) => {
       const planDiff = (PLAN_RANK[a.plan] ?? 2) - (PLAN_RANK[b.plan] ?? 2);
@@ -143,7 +142,7 @@ export default async function HomePage() {
   // admin-approved review get a rating shown; most won't have any yet, and
   // that's shown honestly by omitting the rating rather than faking one.
   const ratingsByBusiness = {};
-  (reviewRows ?? []).forEach((row) => {
+  reviewRows.forEach((row) => {
     const entry = ratingsByBusiness[row.business_id] ?? { total: 0, count: 0 };
     entry.total += row.rating;
     entry.count += 1;
@@ -152,7 +151,7 @@ export default async function HomePage() {
 
   // Real per-category counts, computed the same way /businesses/category/
   // pages query them (exact match on the category name).
-  const categoryCounts = (allBusinesses ?? []).reduce((acc, business) => {
+  const categoryCounts = allBusinesses.reduce((acc, business) => {
     acc[business.category] = (acc[business.category] ?? 0) + 1;
     return acc;
   }, {});
@@ -355,7 +354,7 @@ export default async function HomePage() {
                 <circle cx="12" cy="10" r="2.3" stroke="currentColor" strokeWidth="1.8" />
               </svg>
             </span>
-            <span className="stat-value">{businessCount ?? 0}</span>
+            <span className="stat-value">{allBusinesses.length}</span>
             <span className="stat-label">Businesses Listed</span>
           </div>
           <div className="stat-item">

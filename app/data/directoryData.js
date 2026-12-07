@@ -5,7 +5,10 @@ import { createPublicClient } from "@/utils/supabase/public";
 import { JOB_CARD_COLUMNS } from "@/lib/jobCategories";
 import { sharedCache } from "./sharedCache";
 
-const FRESH_MS = 3 * 60 * 1000;
+// Long on purpose: every refresh downloads the whole list. Changes to listings,
+// jobs and reviews clear it at once (clearSharedCaches), so waiting is only for
+// edits made some other way.
+const FRESH_MS = 30 * 60 * 1000;
 
 const BUSINESS_COLUMNS =
   "id, slug, name, category, subcategory, city, description, logo_url, cover_image_url, plan, needs_review, created_at";

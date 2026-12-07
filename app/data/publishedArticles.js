@@ -11,7 +11,7 @@ import { createPublicClient } from "@/utils/supabase/public";
 
 const COLUMNS = "slug, title, category, published_at, created_at, excerpt, cover_image_url, tags, featured_on_homepage";
 const MISSING_COLUMN = "42703";
-const FRESH_MS = 10 * 60 * 1000;
+const FRESH_MS = 30 * 60 * 1000;
 const WITHOUT_COUNT_MS = 60 * 60 * 1000;
 const RETRY_MS = 30 * 1000;
 
