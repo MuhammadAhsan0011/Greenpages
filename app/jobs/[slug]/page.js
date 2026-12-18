@@ -134,6 +134,8 @@ export default async function JobDetailPage({ params, searchParams }) {
 
   const accepting = isAcceptingApplications(job);
   const whatsappNumber = whatsappNumberFrom(job.apply_whatsapp);
+  // With Apply Now first, the bubble hangs under the WhatsApp button, beside Save/Share.
+  const sideBubble = Boolean(accepting && !existingApplication && job.apply_whatsapp && job.apply_on_greenpages);
   const salary = formatSalary(job);
   const responsibilities = toLines(job.responsibilities);
   const requirements = toLines(job.requirements);
@@ -215,55 +217,61 @@ export default async function JobDetailPage({ params, searchParams }) {
                 </p>
               )}
 
-              <div className="listing-actions">
-                {existingApplication ? (
-                  <span className="application-status-badge application-status-positive">
-                    Applied — {existingApplication.status}
-                  </span>
-                ) : (
-                  accepting && (
-                    <>
-                      {job.apply_on_greenpages && (
-                        <Link href={`/jobs/${job.slug}/apply`} className="btn btn-primary">
-                          Apply Now
-                        </Link>
-                      )}
-                      {job.apply_whatsapp && (
-                        <div className="contact-with-pointer">
-                          <a href={job.apply_whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
-                            Apply via WhatsApp
-                          </a>
-                          <div className="contact-bubble">
-                            <svg className="contact-bubble-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                              <path d="M16 2v3M7.5 5.5l2.1 2.1M24.5 5.5l-2.1 2.1M4 13h3M25 13h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                              <path
-                                d="M14 27l-4.6-5.4c-.8-.9-.7-2.3.2-3 .8-.6 1.9-.5 2.6.2l1.8 1.9V12.5a2 2 0 0 1 4 0v5.2l3.2.6c1.5.3 2.5 1.7 2.3 3.2L22.6 27H14Z"
-                                fill="#ffffff"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                            <span className="contact-bubble-text">Contact on this number</span>
-                            {whatsappNumber && <strong className="contact-bubble-number">{whatsappNumber}</strong>}
+              <div className={`job-actions${sideBubble ? " job-actions-has-bubble" : ""}`}>
+                <div className="job-actions-main">
+                  {existingApplication ? (
+                    <span className="application-status-badge application-status-positive">
+                      Applied — {existingApplication.status}
+                    </span>
+                  ) : (
+                    accepting && (
+                      <>
+                        {job.apply_on_greenpages && (
+                          <Link href={`/jobs/${job.slug}/apply`} className="btn btn-primary btn-job-main">
+                            Apply Now
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                          </Link>
+                        )}
+                        {job.apply_whatsapp && (
+                          <div className="contact-with-pointer">
+                            <a href={job.apply_whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-job-main">
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.9-2-.2-.6-.5-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1 0 1.2.9 2.4 1 2.6.1.2 1.8 2.8 4.4 3.9.6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3Z"/><path fill="currentColor" d="M12 2.5A9.5 9.5 0 0 0 3.4 16.4L2.5 21.5l5.2-1.4A9.5 9.5 0 1 0 12 2.5Zm0 17.3a7.8 7.8 0 0 1-4-1.1l-.3-.2-3.1.8.8-3-.2-.3A7.8 7.8 0 1 1 12 19.8Z"/></svg>
+                              Apply via WhatsApp
+                            </a>
+                            <div className="contact-bubble">
+                              <svg className="contact-bubble-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                <path d="M16 2v3M7.5 5.5l2.1 2.1M24.5 5.5l-2.1 2.1M4 13h3M25 13h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                                <path
+                                  d="M14 27l-4.6-5.4c-.8-.9-.7-2.3.2-3 .8-.6 1.9-.5 2.6.2l1.8 1.9V12.5a2 2 0 0 1 4 0v5.2l3.2.6c1.5.3 2.5 1.7 2.3 3.2L22.6 27H14Z"
+                                  fill="#ffffff"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                              <span className="contact-bubble-text">Contact on this number</span>
+                              {whatsappNumber && <strong className="contact-bubble-number">{whatsappNumber}</strong>}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                      {job.apply_email && (
-                        <a href={`mailto:${job.apply_email}`} className="btn btn-secondary">
-                          Apply via Email
-                        </a>
-                      )}
-                      {job.apply_website_url && (
-                        <a href={job.apply_website_url} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-                          Apply on Company Website
-                        </a>
-                      )}
-                    </>
-                  )
-                )}
-                <SaveJobButton jobId={job.id} initialSaved={Boolean(savedRow)} signedIn={Boolean(user)} />
-                <ShareButton title={`${job.title} at ${job.company_name}`} />
+                        )}
+                        {job.apply_email && (
+                          <a href={`mailto:${job.apply_email}`} className="btn btn-secondary btn-job-main">
+                            Apply via Email
+                          </a>
+                        )}
+                        {job.apply_website_url && (
+                          <a href={job.apply_website_url} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-job-main">
+                            Apply on Company Website
+                          </a>
+                        )}
+                      </>
+                    )
+                  )}
+                </div>
+                <div className="job-actions-more">
+                  <SaveJobButton jobId={job.id} initialSaved={Boolean(savedRow)} signedIn={Boolean(user)} />
+                  <ShareButton title={`${job.title} at ${job.company_name}`} />
+                </div>
               </div>
             </div>
 

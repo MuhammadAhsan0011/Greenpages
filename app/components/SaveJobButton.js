@@ -17,6 +17,7 @@ export default function SaveJobButton({ jobId, initialSaved, signedIn }) {
   if (!signedIn) {
     return (
       <a href="/login" className="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/></svg>
         Save Job
       </a>
     );
@@ -36,7 +37,8 @@ export default function SaveJobButton({ jobId, initialSaved, signedIn }) {
 
   return (
     <button type="button" className="btn btn-secondary" onClick={handleClick} disabled={isPending}>
-      {saved ? "★ Saved" : "☆ Save Job"}
+      <svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/></svg>
+      {saved ? "Saved" : "Save Job"}
     </button>
   );
 }

@@ -7401,3 +7401,77 @@ article.service-section h2 {
 @media (prefers-reduced-motion: reduce) {
   .contact-bubble-icon { animation: none; }
 }
+
+/* Job page actions: two big equal buttons on top, Save / Share underneath, and
+   the contact bubble hanging under the WhatsApp button */
+.job-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.job-actions-main,
+.job-actions-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.btn-job-main {
+  gap: 10px;
+  min-height: 52px;
+  min-width: 262px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.btn-job-main svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.job-actions-more .btn {
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+@media (min-width: 760px) {
+  /* The bubble hangs below the button row, so Save / Share go beside it
+     instead of under the button. */
+  .job-actions-has-bubble .contact-with-pointer {
+    position: relative;
+  }
+
+  .job-actions-has-bubble .contact-bubble {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 46px;
+  }
+
+  .job-actions-has-bubble .contact-bubble::before { top: -47px; }
+  .job-actions-has-bubble .contact-bubble::after { top: -45px; }
+
+  /* room for the bubble: tip (~47px) + body (~85px) */
+  .job-actions-has-bubble {
+    padding-bottom: 130px;
+  }
+
+  .job-actions-has-bubble .job-actions-more {
+    margin-top: 50px;
+    max-width: 262px;
+  }
+}
+
+@media (max-width: 759px) {
+  .btn-job-main { width: 100%; }
+  .job-actions-main .contact-with-pointer { width: 100%; }
+}
