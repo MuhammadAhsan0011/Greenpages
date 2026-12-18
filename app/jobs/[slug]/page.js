@@ -53,6 +53,21 @@ function toLines(text) {
     .filter(Boolean);
 }
 
+// The WhatsApp link is stored as a URL; the pointer under the button shows the
+// number inside it (wa.me/923001234567 or ?phone=923001234567).
+function whatsappNumberFrom(url) {
+  if (!url) return null;
+  let digits = "";
+  try {
+    const parsed = new URL(url);
+    digits = (parsed.searchParams.get("phone") || parsed.pathname.split("/").filter(Boolean)[0] || "").replace(/D/g, "");
+  } catch {
+    return null;
+  }
+  if (digits.length < 10 || digits.length > 15) return null;
+  return digits.startsWith("92") ? `+${digits.slice(0, 2)} ${digits.slice(2)}` : `+${digits}`;
+}
+
 export default async function JobDetailPage({ params, searchParams }) {
   const { slug } = await params;
   const search = await searchParams;
@@ -118,6 +133,7 @@ export default async function JobDetailPage({ params, searchParams }) {
   ];
 
   const accepting = isAcceptingApplications(job);
+  const whatsappNumber = whatsappNumberFrom(job.apply_whatsapp);
   const salary = formatSalary(job);
   const responsibilities = toLines(job.responsibilities);
   const requirements = toLines(job.requirements);
@@ -213,9 +229,18 @@ export default async function JobDetailPage({ params, searchParams }) {
                         </Link>
                       )}
                       {job.apply_whatsapp && (
-                        <a href={job.apply_whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
-                          Apply via WhatsApp
-                        </a>
+                        <div className="contact-with-pointer">
+                          <a href={job.apply_whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+                            Apply via WhatsApp
+                          </a>
+                          <p className="contact-pointer">
+                            <span className="contact-pointer-arrow" aria-hidden="true">☝</span>
+                            <span>
+                              Contact on this number
+                              {whatsappNumber && <> : <strong>{whatsappNumber}</strong></>}
+                            </span>
+                          </p>
+                        </div>
                       )}
                       {job.apply_email && (
                         <a href={`mailto:${job.apply_email}`} className="btn btn-secondary">
