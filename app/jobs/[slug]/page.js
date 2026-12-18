@@ -233,13 +233,20 @@ export default async function JobDetailPage({ params, searchParams }) {
                           <a href={job.apply_whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
                             Apply via WhatsApp
                           </a>
-                          <p className="contact-pointer">
-                            <span className="contact-pointer-arrow" aria-hidden="true">☝</span>
-                            <span>
-                              Contact on this number
-                              {whatsappNumber && <> : <strong>{whatsappNumber}</strong></>}
-                            </span>
-                          </p>
+                          <div className="contact-bubble">
+                            <svg className="contact-bubble-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                              <path d="M16 2v3M7.5 5.5l2.1 2.1M24.5 5.5l-2.1 2.1M4 13h3M25 13h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                              <path
+                                d="M14 27l-4.6-5.4c-.8-.9-.7-2.3.2-3 .8-.6 1.9-.5 2.6.2l1.8 1.9V12.5a2 2 0 0 1 4 0v5.2l3.2.6c1.5.3 2.5 1.7 2.3 3.2L22.6 27H14Z"
+                                fill="#ffffff"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                            <span className="contact-bubble-text">Contact on this number</span>
+                            {whatsappNumber && <strong className="contact-bubble-number">{whatsappNumber}</strong>}
+                          </div>
                         </div>
                       )}
                       {job.apply_email && (

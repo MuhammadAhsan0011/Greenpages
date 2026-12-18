@@ -7323,37 +7323,81 @@ article.service-section h2 {
   display: none;
 }
 
-/* Pointer under a job's WhatsApp button: arrow up at the button + the number */
+/* Speech bubble under a job's WhatsApp button: its big tip points up at the button */
 .contact-with-pointer {
   display: inline-flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  align-items: stretch;
 }
 
-.contact-pointer {
+.contact-bubble {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
-  margin: 0;
-  color: #166534;
-  font-size: 0.85rem;
-  font-weight: 600;
+  gap: 2px;
+  margin-top: 46px;
+  padding: 14px 28px 14px;
+  border: 1.5px solid #86d9a3;
+  border-radius: 20px;
+  background: #ecfbf1;
+  color: #064e2b;
   text-align: center;
 }
 
-.contact-pointer-arrow {
-  font-size: 1.6rem;
-  line-height: 1;
-  animation: contact-pointer-nudge 1.2s ease-in-out infinite;
+.contact-bubble::before,
+.contact-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-color: transparent;
 }
 
-@keyframes contact-pointer-nudge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+/* the tip: an outline triangle with a lighter one on top of it */
+.contact-bubble::before {
+  top: -47px;
+  border-width: 0 46px 47px;
+  border-bottom-color: #86d9a3;
+}
+
+.contact-bubble::after {
+  top: -45px;
+  border-width: 0 44px 45px;
+  border-bottom-color: #ecfbf1;
+}
+
+.contact-bubble-icon {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translateX(-50%);
+  color: #064e2b;
+  z-index: 1;
+  animation: contact-bubble-tap 1.4s ease-in-out infinite;
+}
+
+.contact-bubble-text {
+  margin-top: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.contact-bubble-number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@keyframes contact-bubble-tap {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-pointer-arrow { animation: none; }
+  .contact-bubble-icon { animation: none; }
 }
