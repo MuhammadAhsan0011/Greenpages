@@ -3622,8 +3622,13 @@ article.service-section h2 {
   overflow: hidden;
 }
 
+.listing-header-illustration {
+  background: #f0fcf3;
+}
+
+/* contain, not cover: the tall box would otherwise crop the sides off the picture */
 .listing-header-illustration img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -7474,4 +7479,63 @@ article.service-section h2 {
 @media (max-width: 759px) {
   .btn-job-main { width: 100%; }
   .job-actions-main .contact-with-pointer { width: 100%; }
+}
+
+/* Company logos on jobs: show the whole logo (not cropped to a square) */
+.job-card-logo,
+.job-sidebar-logo,
+.job-hero-logo {
+  background: #ffffff;
+}
+
+.job-card-logo img,
+.job-sidebar-logo img,
+.job-hero-logo img {
+  object-fit: contain;
+  padding: 3px;
+}
+
+/* Soft blinking glow on the contact bubble */
+.contact-bubble {
+  animation: contact-bubble-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes contact-bubble-glow {
+  0%, 100% {
+    background-color: #ecfbf1;
+    border-color: #86d9a3;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+  50% {
+    background-color: #d6f7e2;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.22), 0 0 18px 2px rgba(34, 197, 94, 0.45);
+  }
+}
+
+/* the tip blinks with the box */
+.contact-bubble::before {
+  animation: contact-bubble-tip-line 1.8s ease-in-out infinite;
+}
+
+.contact-bubble::after {
+  animation: contact-bubble-tip-fill 1.8s ease-in-out infinite;
+}
+
+@keyframes contact-bubble-tip-line {
+  0%, 100% { border-bottom-color: #86d9a3; }
+  50% { border-bottom-color: #22c55e; }
+}
+
+@keyframes contact-bubble-tip-fill {
+  0%, 100% { border-bottom-color: #ecfbf1; }
+  50% { border-bottom-color: #d6f7e2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-bubble,
+  .contact-bubble::before,
+  .contact-bubble::after {
+    animation: none;
+  }
 }

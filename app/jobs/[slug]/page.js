@@ -159,7 +159,7 @@ export default async function JobDetailPage({ params, searchParams }) {
           <div className="listing-header-grid">
             <div className="listing-header-info">
               <div className="listing-header-top">
-                <div className="business-hero-logo">
+                <div className="business-hero-logo job-hero-logo">
                   {job.company_logo_url ? (
                     <Image src={job.company_logo_url} alt={`${job.company_name} logo`} width={72} height={72} />
                   ) : (
