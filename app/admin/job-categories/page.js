@@ -8,6 +8,7 @@ import {
   toggleJobCategoryActive,
   deleteJobCategory,
 } from "../jobCategoryActions";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Admin — Job Categories",
@@ -53,7 +54,7 @@ export default async function AdminJobCategoriesPage({ searchParams }) {
         <h1 id="admin-job-categories-heading">Job Categories</h1>
         <p className="hero-description">{flat.length} categories total.</p>
 
-        {params?.error && <p className="form-error">{params.error}</p>}
+        {readErrorParam(params) && <p className="form-error">{readErrorParam(params)}</p>}
 
         <div className="account-card">
           <h2>Add a Category</h2>

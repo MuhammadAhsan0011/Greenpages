@@ -5,6 +5,7 @@ import { uploadPublicImage } from "@/utils/storage";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isPublishedJob, isAcceptingApplications } from "@/lib/seo/jobListings";
+import { errorParam } from "@/lib/errorParam";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const ALLOWED_CV_TYPES = [
@@ -48,7 +49,7 @@ export async function applyToJob(jobSlug, formData) {
   }
 
   function fail(message) {
-    redirect(`/jobs/${jobSlug}/apply?error=${encodeURIComponent(message)}`);
+    redirect(`/jobs/${jobSlug}/apply?${errorParam(message)}`);
   }
 
   const { data: job } = await supabase.from("jobs").select("*").eq("slug", jobSlug).maybeSingle();

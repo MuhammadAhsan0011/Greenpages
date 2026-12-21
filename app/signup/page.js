@@ -3,6 +3,7 @@ import { signup } from "./actions";
 import AuthIllustration from "../components/AuthIllustration";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import SubmitButton from "../components/SubmitButton";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: { absolute: "List Your Business Free | Green Pages" },
@@ -17,7 +18,7 @@ export const metadata = {
 // so no client-side JavaScript is needed just to submit it.
 export default async function SignUpPage({ searchParams }) {
   const params = await searchParams;
-  const error = params?.error;
+  const error = readErrorParam(params);
 
   return (
     <section aria-labelledby="signup-heading" className="auth-page">

@@ -4,12 +4,13 @@ import { createClient } from "@/utils/supabase/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSiteUrl } from "@/lib/site-url";
+import { errorParam } from "@/lib/errorParam";
 
 export async function requestPasswordReset(formData) {
   const email = formData.get("email")?.toString().trim();
 
   if (!email) {
-    redirect(`/forgot-password?error=${encodeURIComponent("Email is required.")}`);
+    redirect(`/forgot-password?${errorParam("Email is required.")}`);
   }
 
   const headersList = await headers();

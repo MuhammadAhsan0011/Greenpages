@@ -12,6 +12,7 @@ import {
   setProductVisibility,
   adminDeleteProduct,
 } from "./actions";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Admin — Sellers",
@@ -51,7 +52,7 @@ export default async function AdminSellersPage({ searchParams }) {
         <p className="hero-description">
           {sellerIds.length} sellers, {products.length} products.
         </p>
-        {params?.error && <p className="form-error">{params.error}</p>}
+        {readErrorParam(params) && <p className="form-error">{readErrorParam(params)}</p>}
         {profileError && (
           <p className="form-error">Run docs/seo/seller-profiles-migration.sql in the Supabase SQL Editor first.</p>
         )}

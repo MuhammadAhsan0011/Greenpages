@@ -3,6 +3,7 @@ import { requireAdminPage } from "../ads/guard";
 import SubmitButton from "../../components/SubmitButton";
 import { BLOG_CATEGORIES } from "../../data/blog";
 import { createBlogCategory, updateBlogCategory, toggleBlogCategoryActive } from "../blogCategoryActions";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Admin — Article Categories",
@@ -35,7 +36,7 @@ export default async function AdminBlogCategoriesPage({ searchParams }) {
           {BLOG_CATEGORIES.length} built-in categories, plus {rows.length} added by you.
         </p>
 
-        {params?.error && <p className="form-error">{params.error}</p>}
+        {readErrorParam(params) && <p className="form-error">{readErrorParam(params)}</p>}
         {params?.saved && <p role="status">✅ Saved.</p>}
         {error && (
           <p className="form-error">

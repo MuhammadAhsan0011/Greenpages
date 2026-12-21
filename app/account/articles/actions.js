@@ -498,7 +498,7 @@ export async function updateAuthorProfile(formData) {
   const next = formData.get("next")?.toString().trim() || null;
 
   function fail(message) {
-    const qs = new URLSearchParams({ error: message });
+    const qs = new URLSearchParams(errorParam(message));
     if (next) qs.set("next", next);
     redirect(`/account/articles/author-profile?${qs.toString()}`);
   }

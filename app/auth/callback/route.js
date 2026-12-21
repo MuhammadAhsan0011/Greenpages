@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { getSiteUrl, safeNextPath } from "@/lib/site-url";
+import { errorParam } from "@/lib/errorParam";
 
 // Route Handler Google OAuth and email-confirmation links redirect back to.
 // Exchanges the one-time code for a real session (stored in cookies), then
@@ -22,6 +23,6 @@ export async function GET(request) {
   }
 
   return NextResponse.redirect(
-    `${siteUrl}/login?error=${encodeURIComponent("Could not sign in. Please try again.")}`
+    `${siteUrl}/login?${errorParam("Could not sign in. Please try again.")}`
   );
 }

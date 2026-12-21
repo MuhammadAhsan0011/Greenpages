@@ -23,6 +23,7 @@ import {
   PHOTO_LIMITS,
   isPaidPlan as computeIsPaidPlan,
 } from "../../data/plans";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Add Your Business Listing",
@@ -97,7 +98,7 @@ function PlanGate({ isNew, entitled, unlocked, locked }) {
 // after each step instead of requiring a click-through to the end.
 export default async function BusinessProfilePage({ searchParams }) {
   const params = await searchParams;
-  const error = params?.error;
+  const error = readErrorParam(params);
   const requestedStep = params?.step;
   // Arriving from a package on /pricing: that package starts out chosen.
   const preselectedPlan = params?.plan === "verified" || params?.plan === "featured" ? params.plan : "free";

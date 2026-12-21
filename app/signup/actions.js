@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getSiteUrl } from "@/lib/site-url";
+import { errorParam } from "@/lib/errorParam";
 
 export async function signup(formData) {
   const fullName = formData.get("fullName")?.toString().trim();
@@ -14,16 +15,16 @@ export async function signup(formData) {
   const agreedToTerms = formData.get("agreeTerms") === "yes";
 
   if (!fullName || !email || !password || !confirmPassword) {
-    redirect(`/signup?error=${encodeURIComponent("All fields are required.")}`);
+    redirect(`/signup?${errorParam("All fields are required.")}`);
   }
 
   if (password !== confirmPassword) {
-    redirect(`/signup?error=${encodeURIComponent("Passwords do not match.")}`);
+    redirect(`/signup?${errorParam("Passwords do not match.")}`);
   }
 
   if (!agreedToTerms) {
     redirect(
-      `/signup?error=${encodeURIComponent("You must agree to the Terms & Conditions.")}`
+      `/signup?${errorParam("You must agree to the Terms & Conditions.")}`
     );
   }
 
@@ -40,7 +41,7 @@ export async function signup(formData) {
   });
 
   if (error) {
-    redirect(`/signup?error=${encodeURIComponent(error.message)}`);
+    redirect(`/signup?${errorParam(error.message)}`);
   }
 
   // If email confirmation is OFF in Supabase, signUp() returns an active

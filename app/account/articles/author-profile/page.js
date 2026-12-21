@@ -7,6 +7,7 @@ import { getAuthorProfile } from "@/lib/authorProfile";
 import SubmitButton from "../../../components/SubmitButton";
 import ImageUploadField from "../../../components/ImageUploadField";
 import SmartTextarea from "../../../components/SmartTextarea";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Author Profile",
@@ -20,7 +21,7 @@ export const metadata = {
 // the signed-in email) and aren't editable here.
 export default async function AuthorProfilePage({ searchParams }) {
   const params = await searchParams;
-  const error = params?.error;
+  const error = readErrorParam(params);
   const saved = params?.saved === "1";
   // Only ever points back into the article flow — never trust an arbitrary
   // redirect target from a query string. Its presence also means this page

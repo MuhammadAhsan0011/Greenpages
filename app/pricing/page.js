@@ -19,6 +19,7 @@ import PricingComparisonTable from "../components/PricingComparisonTable";
 import OfferCountdown from "../components/OfferCountdown";
 import BillingToggle from "../components/BillingToggle";
 import PaymentModal from "../components/PaymentModal";
+import { readErrorParam } from "@/lib/errorParam";
 
 const WHATSAPP_NUMBER = "923032672509";
 
@@ -221,7 +222,7 @@ export default async function PricingPage({ searchParams }) {
               package once it&apos;s confirmed.
             </p>
           )}
-          {params?.error && <p className="form-error">{params.error}</p>}
+          {readErrorParam(params) && <p className="form-error">{readErrorParam(params)}</p>}
 
           <div className="grid grid-3 pricing-grid">
             {packages.map((pkg) => {

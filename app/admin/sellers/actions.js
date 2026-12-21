@@ -7,11 +7,12 @@ import { deletePublicImage } from "@/utils/storage";
 import { isUuid } from "@/lib/ads";
 import { sellerPath } from "@/lib/sellerProducts";
 import { getOwnSellerProfile } from "@/lib/sellerAccount";
+import { errorParam } from "@/lib/errorParam";
 
 const PAGE = "/admin/sellers";
 
 function fail(message) {
-  redirect(`${PAGE}?error=${encodeURIComponent(message)}`);
+  redirect(`${PAGE}?${errorParam(message)}`);
 }
 
 function done(sellerId) {

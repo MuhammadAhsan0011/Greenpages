@@ -6,6 +6,7 @@ import { isPublishedJob, isAcceptingApplications } from "@/lib/seo/jobListings";
 import { applyToJob } from "../../apply-actions";
 import SubmitButton from "../../../components/SubmitButton";
 import SmartTextarea from "../../../components/SmartTextarea";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Apply for a Job",
@@ -15,7 +16,7 @@ export const metadata = {
 export default async function JobApplyPage({ params, searchParams }) {
   const { slug } = await params;
   const search = await searchParams;
-  const error = search?.error;
+  const error = readErrorParam(search);
 
   const publicClient = createPublicClient();
   const { data: job } = await publicClient.from("jobs").select("*").eq("slug", slug).maybeSingle();

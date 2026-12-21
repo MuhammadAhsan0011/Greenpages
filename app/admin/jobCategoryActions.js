@@ -4,6 +4,7 @@ import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { clearSharedCaches } from "../data/sharedCache";
+import { errorParam } from "@/lib/errorParam";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -55,7 +56,7 @@ export async function createJobCategory(formData) {
   const description = formData.get("description")?.toString().trim() || null;
   const sortOrder = parseInt(formData.get("sortOrder")?.toString() ?? "0", 10) || 0;
 
-  if (!name) redirect("/admin/job-categories?error=" + encodeURIComponent("Category name is required."));
+  if (!name) redirect(`/admin/job-categories?${errorParam("Category name is required.")}`);
 
   const slug = await generateUniqueCategorySlug(supabase, name);
 

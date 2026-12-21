@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requestPasswordReset } from "./actions";
 import AuthIllustration from "../components/AuthIllustration";
 import SubmitButton from "../components/SubmitButton";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Forgot Password",
@@ -13,7 +14,7 @@ export const metadata = {
 // submit it.
 export default async function ForgotPasswordPage({ searchParams }) {
   const params = await searchParams;
-  const error = params?.error;
+  const error = readErrorParam(params);
   const sent = params?.sent;
 
   return (

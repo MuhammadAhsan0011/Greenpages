@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { getParent, getChild } from "../data/businessCategories";
 import { isPaidPlan as computeIsPaidPlan, getPlanCapabilities, getPhotoLimit, getEntitledPlan, PLAN_LABELS } from "../data/plans";
 import { clearSharedCaches } from "../data/sharedCache";
+import { errorParam } from "@/lib/errorParam";
 
 function slugify(name) {
   return name
@@ -162,9 +163,7 @@ export async function upsertBusiness(nextStep, formData) {
 
   if (!name || !description) {
     redirect(
-      `/account/business?error=${encodeURIComponent(
-        "Business name and description are required."
-      )}`
+      `/account/business?${errorParam("Business name and description are required.")}`
     );
   }
 
@@ -176,7 +175,7 @@ export async function upsertBusiness(nextStep, formData) {
   const categoryParent = categorySlug ? getParent(categorySlug) : null;
   if (!categoryParent) {
     redirect(
-      `/account/business?error=${encodeURIComponent("Please choose a valid business category.")}`
+      `/account/business?${errorParam("Please choose a valid business category.")}`
     );
   }
 
@@ -185,9 +184,7 @@ export async function upsertBusiness(nextStep, formData) {
     const categoryChild = getChild(categorySlug, subcategorySlug);
     if (!categoryChild) {
       redirect(
-        `/account/business?error=${encodeURIComponent(
-          "Please choose a valid subcategory for the selected category, or leave it blank."
-        )}`
+        `/account/business?${errorParam("Please choose a valid subcategory for the selected category, or leave it blank.")}`
       );
     }
     subcategory = categoryChild.name;
@@ -232,11 +229,11 @@ export async function upsertBusiness(nextStep, formData) {
   if (logoFile instanceof File && logoFile.size > 0) {
     const logoIssue = validateImageFile(logoFile, "Business Logo");
     if (logoIssue) {
-      redirect(`/account/business?error=${encodeURIComponent(logoIssue)}`);
+      redirect(`/account/business?${errorParam(logoIssue)}`);
     }
     const upload = await uploadPublicImage(supabase, logoFile, "business-logos", user.id);
     if (upload.error) {
-      redirect(`/account/business?error=${encodeURIComponent(upload.error.message)}`);
+      redirect(`/account/business?${errorParam(upload.error.message)}`);
     }
     oldLogoUrl = existing?.logo_url ?? null;
     logoUrl = upload.url;
@@ -252,22 +249,20 @@ export async function upsertBusiness(nextStep, formData) {
   if (coverFile instanceof File && coverFile.size > 0) {
     if (!capabilities.coverImage) {
       redirect(
-        `/account/business?error=${encodeURIComponent(
-          "Cover image is a Verified/Premium feature — upgrade your package to add one."
-        )}`
+        `/account/business?${errorParam("Cover image is a Verified/Premium feature — upgrade your package to add one.")}`
       );
     }
     const coverIssue = validateImageFile(coverFile, "Cover Image");
     if (coverIssue) {
-      redirect(`/account/business?error=${encodeURIComponent(coverIssue)}`);
+      redirect(`/account/business?${errorParam(coverIssue)}`);
     }
     const coverDimensionIssue = await validateCoverImageDimensions(coverFile);
     if (coverDimensionIssue) {
-      redirect(`/account/business?error=${encodeURIComponent(coverDimensionIssue)}`);
+      redirect(`/account/business?${errorParam(coverDimensionIssue)}`);
     }
     const upload = await uploadPublicImage(supabase, coverFile, "business-covers", user.id);
     if (upload.error) {
-      redirect(`/account/business?error=${encodeURIComponent(upload.error.message)}`);
+      redirect(`/account/business?${errorParam(upload.error.message)}`);
     }
     oldCoverImageUrl = existing?.cover_image_url ?? null;
     coverImageUrl = upload.url;
@@ -295,9 +290,7 @@ export async function upsertBusiness(nextStep, formData) {
 
   if (keptPhotoUrls.length + newPhotoFiles.length > photoLimit) {
     redirect(
-      `/account/business?error=${encodeURIComponent(
-        `Your ${PLAN_LABELS[entitledPlan]} plan allows up to ${photoLimit} photo${photoLimit === 1 ? "" : "s"} — remove some or upgrade your package to add more.`
-      )}`
+      `/account/business?${errorParam(`Your ${PLAN_LABELS[entitledPlan]} plan allows up to ${photoLimit} photo${photoLimit === 1 ? "" : "s"} — remove some or upgrade your package to add more.`)}`
     );
   }
 
@@ -305,15 +298,15 @@ export async function upsertBusiness(nextStep, formData) {
   for (const file of newPhotoFiles) {
     const photoIssue = validateImageFile(file, "Business Photo");
     if (photoIssue) {
-      redirect(`/account/business?error=${encodeURIComponent(photoIssue)}`);
+      redirect(`/account/business?${errorParam(photoIssue)}`);
     }
     const dimensionIssue = await validatePhotoDimensions(file);
     if (dimensionIssue) {
-      redirect(`/account/business?error=${encodeURIComponent(dimensionIssue)}`);
+      redirect(`/account/business?${errorParam(dimensionIssue)}`);
     }
     const upload = await uploadPublicImage(supabase, file, "business-photos", user.id);
     if (upload.error) {
-      redirect(`/account/business?error=${encodeURIComponent(upload.error.message)}`);
+      redirect(`/account/business?${errorParam(upload.error.message)}`);
     }
     newPhotoUrls.push(upload.url);
   }
@@ -385,7 +378,7 @@ export async function upsertBusiness(nextStep, formData) {
   );
 
   if (error) {
-    redirect(`/account/business?error=${encodeURIComponent(error.message)}`);
+    redirect(`/account/business?${errorParam(error.message)}`);
   }
 
   // Only delete the old files once the new row is safely saved, so a

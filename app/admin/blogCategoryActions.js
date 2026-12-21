@@ -6,11 +6,12 @@ import { requireAdminPage } from "./ads/guard";
 import { blogCategorySlug } from "@/lib/blogTaxonomy";
 import { BLOG_CATEGORIES } from "../data/blog";
 import { clearPublishedArticles } from "../data/publishedArticles";
+import { errorParam } from "@/lib/errorParam";
 
 const PAGE = "/admin/blog-categories";
 
 function fail(message) {
-  redirect(`${PAGE}?error=${encodeURIComponent(message)}`);
+  redirect(`${PAGE}?${errorParam(message)}`);
 }
 
 function revalidateBlogCategoryPaths() {

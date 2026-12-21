@@ -3,6 +3,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { errorParam } from "@/lib/errorParam";
 
 export async function requestUpgrade(plan, formData) {
   const supabase = await createClient();
@@ -22,9 +23,7 @@ export async function requestUpgrade(plan, formData) {
 
   if (!business) {
     redirect(
-      `/account/business?error=${encodeURIComponent(
-        "Create your business profile first, then request an upgrade from the Pricing page."
-      )}`
+      `/account/business?${errorParam("Create your business profile first, then request an upgrade from the Pricing page.")}`
     );
   }
 
@@ -34,7 +33,7 @@ export async function requestUpgrade(plan, formData) {
     .eq("owner_id", user.id);
 
   if (error) {
-    redirect(`/pricing?error=${encodeURIComponent(error.message)}`);
+    redirect(`/pricing?${errorParam(error.message)}`);
   }
 
   revalidatePath("/account");
@@ -67,7 +66,7 @@ export async function requestPublisherUpgrade(plan, formData) {
     );
 
   if (error) {
-    redirect(`/pricing?error=${encodeURIComponent(error.message)}`);
+    redirect(`/pricing?${errorParam(error.message)}`);
   }
 
   revalidatePath("/account");

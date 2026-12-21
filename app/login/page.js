@@ -3,6 +3,7 @@ import { login } from "./actions";
 import AuthIllustration from "../components/AuthIllustration";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import SubmitButton from "../components/SubmitButton";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Log In",
@@ -18,7 +19,7 @@ export const metadata = {
 // from the browser).
 export default async function LoginPage({ searchParams }) {
   const params = await searchParams;
-  const error = params?.error;
+  const error = readErrorParam(params);
   const next = params?.next;
 
   return (
