@@ -14,6 +14,7 @@ import SubmitButton from "../../components/SubmitButton";
 import BusinessHoursFields from "../../components/BusinessHoursFields";
 import WhatsAppUrlField from "../../components/WhatsAppUrlField";
 import CategorySubcategoryFields from "../../components/CategorySubcategoryFields";
+import WizardPayment from "../../components/WizardPayment";
 import {
   PLAN_PRICING,
   PLAN_LABELS,
@@ -712,6 +713,17 @@ export default async function BusinessProfilePage({ searchParams }) {
                   <p className="wizard-panel-subtitle">
                     Use the steps above to double-check everything, then submit your listing.
                   </p>
+
+                  {/* Paid package chosen on step 1: pay first, then submit. Hidden by
+                      CSS for Basic (see .plan-gate-* in globals.css). */}
+                  <PlanGate
+                    isNew={isNew}
+                    entitled={false}
+                    locked={null}
+                    unlocked={
+                      <WizardPayment />
+                    }
+                  />
                   <div className="locked-field">
                     <span className="locked-field-icon" aria-hidden="true">
                       ✅
@@ -728,8 +740,8 @@ export default async function BusinessProfilePage({ searchParams }) {
                         }
                         unlocked={
                           <>
-                            Once submitted, our team will review your Verified/Premium
-                            request and contact you about payment. Your listing goes live
+                            Once submitted, our team will check your payment and your
+                            Verified/Premium request. Your listing goes live
                             as soon as we confirm it — or on the Basic plan if payment
                             isn&apos;t made, in which case the extra data you added for the
                             upgrade is removed (you can add it again if you upgrade later).

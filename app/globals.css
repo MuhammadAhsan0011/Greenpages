@@ -7662,3 +7662,51 @@ article.service-section h2 {
     padding-right: 0;
   }
 }
+
+/* Payment box on the new-listing wizard's Review & Submit step */
+.wizard-payment {
+  margin: 0 0 20px;
+  padding: 20px;
+  border: 1.5px solid #86d9a3;
+  border-radius: 16px;
+  background: #f4fcf6;
+  text-align: center;
+}
+
+.wizard-payment h4 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.wizard-payment-amount {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.wizard-payment-amount strong {
+  color: var(--color-primary-dark);
+  font-size: 1.35rem;
+}
+
+.wizard-payment-steps {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding-left: 20px;
+  list-style: decimal;
+  text-align: left;
+  color: var(--color-text-muted);
+}
+
+.wizard-payment .payment-modal-methods .payment-method-card {
+  padding: 16px 10px;
+}
+
+.wizard-payment .payment-qr {
+  width: 140px;
+  height: 140px;
+}
+
+.wizard-payment .payment-modal-whatsapp {
+  width: 100%;
+  justify-content: center;
+}
