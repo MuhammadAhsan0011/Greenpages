@@ -7637,3 +7637,28 @@ article.service-section h2 {
   font-weight: 600;
   text-decoration: underline;
 }
+
+/* Phones: the 468x60 footer unit is wider than the screen and made every page
+   scroll sideways. Scale it down, and never let an ad widen the page. */
+.ad-footer-band {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 520px) {
+  .ad-footer-band div[style*="468px"] {
+    zoom: 0.66;
+  }
+}
+
+/* very small phones: the 320px top banner needs the full width */
+@media (max-width: 359px) {
+  .ad-footer-band div[style*="468px"] {
+    zoom: 0.58;
+  }
+
+  .ad-top-banner {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
