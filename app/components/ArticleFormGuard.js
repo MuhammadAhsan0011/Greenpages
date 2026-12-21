@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { countContentLinks } from "@/lib/seo/articleLinks";
 
 // Mirrors the cheap-to-check half of the server-side validation in
 // app/account/articles/actions.js (createArticle / saveArticleDraft) — not
@@ -19,7 +20,7 @@ function countWords(html) {
   return text ? text.split(/\s+/).length : 0;
 }
 
-export default function ArticleFormGuard({ hasCoverImage, children, ...formProps }) {
+export default function ArticleFormGuard({ hasCoverImage, linkLimit, children, ...formProps }) {
   const formRef = useRef(null);
   const [formError, setFormError] = useState("");
 
@@ -67,6 +68,14 @@ export default function ArticleFormGuard({ hasCoverImage, children, ...formProps
     if (wordCount > ARTICLE_MAX_WORDS) {
       block(
         `Your article is too long — ${wordCount.toLocaleString()} words, maximum is ${ARTICLE_MAX_WORDS.toLocaleString()}. Trim it down, then submit again.`
+      );
+      return;
+    }
+
+    const linkCount = countContentLinks(contentHtml);
+    if (linkCount > linkLimit) {
+      block(
+        `Your article has ${linkCount} external links — your Publisher Plan allows up to ${linkLimit}. Remove some links (or upgrade your plan), then submit again.`
       );
       return;
     }

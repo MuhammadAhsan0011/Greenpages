@@ -10,11 +10,14 @@ import ImageUploadField from "../../../components/ImageUploadField";
 import ArticleCategoryFields from "../../../components/ArticleCategoryFields";
 import ArticleTargetCityField from "../../../components/ArticleTargetCityField";
 import { getAuthorProfile } from "@/lib/authorProfile";
+import { readErrorParam } from "@/lib/errorParam";
+import { getArticleLinkLimit } from "@/lib/seo/articleLinks";
 import { getBlogTaxonomy } from "../../../data/blogTaxonomy";
 import {
   isPaidPlan as computeIsPaidPlan,
   PUBLISHER_PLAN_LABELS,
   getPublisherSubmissionLimit,
+  publisherPlanToSubmissionPlan,
   isUnlimitedPublisher,
 } from "../../../data/plans";
 
@@ -33,7 +36,7 @@ export const metadata = {
 // — see app/account/articles/actions.js.
 export default async function NewArticlePage({ searchParams }) {
   const params = await searchParams;
-  const error = params?.error;
+  const error = readErrorParam(params);
   const submitted = params?.submitted === "1";
   const savedDraft = params?.savedDraft === "1";
   const draftId = params?.draftId?.toString().trim() || null;
@@ -154,6 +157,7 @@ export default async function NewArticlePage({ searchParams }) {
           className="article-form-main"
           encType="multipart/form-data"
           hasCoverImage={Boolean(draft?.cover_image_url)}
+          linkLimit={getArticleLinkLimit(publisherPlanToSubmissionPlan(publisherPlan))}
         >
           <input type="hidden" name="draftId" value={draft?.id ?? ""} />
 

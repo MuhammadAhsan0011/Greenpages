@@ -11,6 +11,7 @@ import { getArticleLinkLimit, countContentLinks } from "@/lib/seo/articleLinks";
 import { getPublisherSubmissionLimit, publisherPlanToSubmissionPlan, isUnlimitedPublisher } from "../../data/plans";
 import { getAuthorProfile } from "@/lib/authorProfile";
 import { clearPublishedArticles } from "../../data/publishedArticles";
+import { errorParam } from "@/lib/errorParam";
 
 const ARTICLE_MIN_WORDS = 800;
 const ARTICLE_MAX_WORDS = 2500;
@@ -161,8 +162,10 @@ export async function createArticle(formData) {
     redirect("/login");
   }
 
+  // Back to the form with the message, still on the same draft if there is one.
   function fail(message) {
-    redirect(`/account/articles/new?error=${encodeURIComponent(message)}`);
+    const draft = formData.get("draftId")?.toString().trim();
+    redirect(`/account/articles/new?${errorParam(message)}${draft ? `&draftId=${encodeURIComponent(draft)}` : ""}`);
   }
 
   const { profile, business, author } = await getAuthorContext(supabase, user);
@@ -373,8 +376,10 @@ export async function saveArticleDraft(formData) {
     redirect("/login");
   }
 
+  // Back to the form with the message, still on the same draft if there is one.
   function fail(message) {
-    redirect(`/account/articles/new?error=${encodeURIComponent(message)}`);
+    const draft = formData.get("draftId")?.toString().trim();
+    redirect(`/account/articles/new?${errorParam(message)}${draft ? `&draftId=${encodeURIComponent(draft)}` : ""}`);
   }
 
   const { profile, business, author } = await getAuthorContext(supabase, user);
@@ -600,13 +605,13 @@ export async function updateArticle(slug, formData) {
 
   if (!title || !excerpt || contentIsEmpty) {
     redirect(
-      `/account/articles/${slug}/edit?error=${encodeURIComponent("All fields are required.")}`
+      `/account/articles/${slug}/edit?${errorParam("All fields are required.")}`
     );
   }
 
   const categoryResult = await resolveArticleCategory(categorySlug, subcategorySlug);
   if (categoryResult.error) {
-    redirect(`/account/articles/${slug}/edit?error=${encodeURIComponent(categoryResult.error)}`);
+    redirect(`/account/articles/${slug}/edit?${errorParam(categoryResult.error)}`);
   }
   const category = categoryResult.category;
 
@@ -618,7 +623,7 @@ export async function updateArticle(slug, formData) {
   if (coverImageFile instanceof File && coverImageFile.size > 0) {
     const upload = await uploadPublicImage(supabase, coverImageFile, "article-images", user.id);
     if (upload.error) {
-      redirect(`/account/articles/${slug}/edit?error=${encodeURIComponent(upload.error.message)}`);
+      redirect(`/account/articles/${slug}/edit?${errorParam(upload.error.message)}`);
     }
     coverImageUrl = upload.url;
     shouldDeleteOldCover = Boolean(oldCoverImageUrl);
@@ -667,7 +672,7 @@ export async function updateArticle(slug, formData) {
     .eq("slug", slug);
 
   if (error) {
-    redirect(`/account/articles/${slug}/edit?error=${encodeURIComponent(error.message)}`);
+    redirect(`/account/articles/${slug}/edit?${errorParam(error.message)}`);
   }
 
   // Only delete the old cover file once the update has actually saved, so a

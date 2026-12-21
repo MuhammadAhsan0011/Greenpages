@@ -9,6 +9,7 @@ import SubmitButton from "../../../../components/SubmitButton";
 import ArticleCategoryFields from "../../../../components/ArticleCategoryFields";
 import { getBlogTaxonomy } from "../../../../data/blogTaxonomy";
 import { isPaidPlan as computeIsPaidPlan } from "../../../../data/plans";
+import { readErrorParam } from "@/lib/errorParam";
 
 export const metadata = {
   title: "Edit Article",
@@ -21,7 +22,7 @@ export const metadata = {
 export default async function EditArticlePage({ params, searchParams }) {
   const { slug } = await params;
   const search = await searchParams;
-  const error = search?.error;
+  const error = readErrorParam(search);
 
   const { getAllParents, resolveCategoryNodes } = await getBlogTaxonomy();
   const supabase = await createClient();
