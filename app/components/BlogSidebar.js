@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import Button from "./Button";
-import AdsterraBanner from "./AdsterraBanner";
 import AdSlot from "./AdSlot";
 
 // Server Component — sticky (via .blog-sidebar in globals.css) but purely
@@ -107,9 +106,6 @@ export default function BlogSidebar({ categories, recentPosts }) {
 
       <AdSlot slot="blog-sidebar" />
 
-      <div className="ad-sidebar-banner">
-        <AdsterraBanner adKey="8275bcdeda8671a8396a5526be1d237a" width={160} height={600} />
-      </div>
     </aside>
   );
 }

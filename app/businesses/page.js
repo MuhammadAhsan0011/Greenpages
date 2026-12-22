@@ -6,7 +6,6 @@ import Button from "../components/Button";
 import DirectoryListItem from "../components/DirectoryListItem";
 import SortSelect from "../components/SortSelect";
 import Breadcrumbs from "../components/Breadcrumbs";
-import AdsterraBanner from "../components/AdsterraBanner";
 import { getAllParents, getParent, resolveCategoryNodes } from "../data/businessCategories";
 import { PLAN_RANK } from "../data/plans";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
@@ -318,9 +317,6 @@ export default async function BusinessesPage({ searchParams }) {
                 />
               </a>
 
-              <div className="ad-sidebar-banner">
-                <AdsterraBanner adKey="8275bcdeda8671a8396a5526be1d237a" width={160} height={600} />
-              </div>
             </aside>
 
             <div className="directory-results">

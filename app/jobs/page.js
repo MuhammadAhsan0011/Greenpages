@@ -3,7 +3,6 @@ import Button from "../components/Button";
 import JobCard from "../components/JobCard";
 import JobSortSelect from "../components/JobSortSelect";
 import Breadcrumbs from "../components/Breadcrumbs";
-import AdsterraReferralBanner from "../components/AdsterraReferralBanner";
 import { createPublicClient } from "@/utils/supabase/public";
 import {
   fetchActiveJobCategories,
@@ -350,9 +349,6 @@ export default async function JobsPage({ searchParams }) {
               </form>
             </aside>
 
-            <div className="ad-sidebar-banner">
-              <AdsterraReferralBanner />
-            </div>
             </div>
 
             <div className="job-results">

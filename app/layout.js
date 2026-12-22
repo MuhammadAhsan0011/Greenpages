@@ -3,11 +3,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ReturnVisitorReviewPopup from "./components/ReturnVisitorReviewPopup";
-import AdsterraBanner from "./components/AdsterraBanner";
-import AdsterraAlternate from "./components/AdsterraAlternate";
-import { ADSTERRA_ENABLED } from "@/lib/adsterra";
 import ServerAdSlot from "./components/ServerAdSlot";
-import { getAdSlotConfig } from "@/lib/adsServer";
 import { SITE_URL } from "@/lib/site";
 
 const GA_MEASUREMENT_ID = "G-E22PSF8FHE";
@@ -113,9 +109,7 @@ const organizationSchema = {
 // written into their HTML (see ServerAdSlot) don't go stale.
 export const revalidate = 300;
 
-export default async function RootLayout({ children }) {
-  const belowNavAds = await getAdSlotConfig("below-nav");
-
+export default function RootLayout({ children }) {
   return (
     // suppressHydrationWarning: browser extensions (e.g. QuillBot, Grammarly)
     // inject attributes onto <html> before React hydrates, causing a false
@@ -129,17 +123,6 @@ export default async function RootLayout({ children }) {
         {/* Names the AdSense account in the HTML itself; the ad script is
             added after the page has loaded (see "adsense" below). */}
         <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
-        {/* Adsterra Social Bar — sitewide overlay unit, no content placement
-            needed (unlike the Native Banner/iframe banner units below it in
-            the Adsterra dashboard, which render into a specific container
-            element wherever that's placed in the page). */}
-        {ADSTERRA_ENABLED && (
-          <script
-            async
-            data-cfasync="false"
-            src="https://bicea.org/14/995236a502054aa1860745841e5c2365"
-          />
-        )}
       </head>
       <body>
         <script
@@ -174,26 +157,9 @@ export default async function RootLayout({ children }) {
         </Script>
         <ServerAdSlot slot="header" contained priority />
         <Navbar />
-        {ADSTERRA_ENABLED ? (
-          <AdsterraAlternate slot="below-nav" className="ad-top-banner" initial={belowNavAds}>
-            <AdsterraBanner
-              adKey="0a101d92828b53ade8b6cf3deab8495c"
-              width={728}
-              height={90}
-              className="ad-banner-desktop"
-            />
-            <AdsterraBanner
-              adKey="084bca52f51a263bcc66a574fc4cb7ac"
-              width={320}
-              height={50}
-              className="ad-banner-mobile"
-            />
-          </AdsterraAlternate>
-        ) : (
-          <ServerAdSlot slot="below-nav" contained />
-        )}
+        <ServerAdSlot slot="below-nav" contained />
         <main>{children}</main>
-        {!ADSTERRA_ENABLED && <ServerAdSlot slot="above-footer" contained />}
+        <ServerAdSlot slot="above-footer" contained />
         <Footer />
         <ReturnVisitorReviewPopup />
       </body>
