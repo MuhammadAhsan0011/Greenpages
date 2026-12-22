@@ -110,6 +110,15 @@ export default function Footer() {
                 <li>
                   <Link href="/reviews">Reviews</Link>
                 </li>
+                <li>
+                  <a
+                    href="/GreenPagesPk-Advertise-With-Us.pdf"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Advertise With Us (PDF)
+                  </a>
+                </li>
               </ul>
             </nav>
 
