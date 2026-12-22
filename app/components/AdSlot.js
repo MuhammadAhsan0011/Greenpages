@@ -184,7 +184,6 @@ function AdItem({ ad, slot, onFail, fill = false, box = null, priority = false }
 
   return (
     <div className="ad-slot-item" ref={ref}>
-      <span className="ad-slot-label">{adDisclosureLabel(ad.adType)}</span>
       <a
         href={clickHref(ad, slot)}
         target={ad.newTab ? "_blank" : undefined}
@@ -207,6 +206,7 @@ function AdItem({ ad, slot, onFail, fill = false, box = null, priority = false }
           priority={priority}
           onFail={onFail}
         />
+        <span className="ad-slot-label">{adDisclosureLabel(ad.adType)}</span>
       </a>
     </div>
   );

@@ -7710,3 +7710,45 @@ article.service-section h2 {
   width: 100%;
   justify-content: center;
 }
+
+/* Banner boxes are exactly as tall as the banner image: the "Sponsored" label
+   sits on the image corner instead of above it, there is no padding inside the
+   wrapper (the space around it is margin), and the frame is an outline drawn
+   over the image edge so it adds no height. */
+.ad-slot-wrap {
+  padding: 0;
+  margin: 12px 0;
+}
+
+.ad-slot-wrap-grid {
+  padding: 0 24px;
+  margin: -32px 0 56px;
+}
+
+.ad-slot-item {
+  gap: 0;
+}
+
+.ad-slot-link {
+  position: relative;
+  border: 0;
+  outline: 1px solid var(--color-border);
+  outline-offset: -1px;
+}
+
+.ad-slot-link-odd {
+  outline-color: transparent;
+}
+
+.ad-slot-link .ad-slot-label {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.6rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
