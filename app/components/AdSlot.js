@@ -170,9 +170,7 @@ function AdImage({ ad, alt, width, height, sizes, priority = false, onFail }) {
   );
 }
 
-// `box` is the space the banner sits in. Normally that is the ad's own size; a
-// server-supplied placement uses one box for all its ads (see steadyBox) so
-// rotating between differently shaped ones never moves the page.
+// `box` (optional) forces a fixed space; normally the banner is just its own size.
 function AdItem({ ad, slot, onFail, fill = false, box = null, priority = false }) {
   const ref = useRef(null);
   useViewableImpression(ref, ad.id, slot);
@@ -210,14 +208,6 @@ function AdItem({ ad, slot, onFail, fill = false, box = null, priority = false }
       </a>
     </div>
   );
-}
-
-// The widest and the tallest shape among the ads taking turns in one box.
-function steadyBox(ads) {
-  return {
-    width: Math.max(...ads.map((ad) => ad.width)),
-    ratio: Math.min(...ads.map((ad) => ad.width / ad.height)),
-  };
 }
 
 // One banner inside the scrolling row. `duplicate` marks the repeated copies
@@ -407,7 +397,9 @@ export default function AdSlot({ slot, contained = false, layout = "stack", clas
 
   const visible = view.mode === "static" ? rotationWindow(pool, view.max, tick) : pool;
   const onFail = (id) => setFailed((previous) => ({ ...previous, [id]: true }));
-  const box = initial && view.max === 1 && pool.length > 0 ? steadyBox(pool) : null;
+  // Every banner is exactly its own shape: when ads of different shapes take turns,
+  // the box follows the one on show instead of leaving blank space around it.
+  const box = null;
 
   let content = fallback;
   if (!view.resolved && usableOnServer(initial) && initial.mode === "ticker") {
