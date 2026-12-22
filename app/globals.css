@@ -7717,12 +7717,12 @@ article.service-section h2 {
    over the image edge so it adds no height. */
 .ad-slot-wrap {
   padding: 0;
-  margin: 12px 0;
+  margin: 12px auto;
 }
 
 .ad-slot-wrap-grid {
   padding: 0 24px;
-  margin: -32px 0 56px;
+  margin: -32px auto 56px;
 }
 
 .ad-slot-item {
