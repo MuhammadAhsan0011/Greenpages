@@ -1002,8 +1002,12 @@ section {
   overflow: hidden;
 }
 
+.blog-card-image {
+  background: #f0fcf3;
+}
+
 .blog-card-image img {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .article-cover-image {
@@ -1016,8 +1020,12 @@ section {
   box-shadow: var(--shadow-sm);
 }
 
+.article-cover-image {
+  background: #f0fcf3;
+}
+
 .article-cover-image img {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .blog-card h3 {
