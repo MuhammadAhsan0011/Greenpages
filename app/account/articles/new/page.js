@@ -207,7 +207,7 @@ export default async function NewArticlePage({ searchParams }) {
                 <ImageUploadField
                   name="coverImage"
                   label="Click to upload image"
-                  hint="JPG, PNG (Max 5MB)"
+                  hint="Recommended size 1280 x 720 px (16:9 landscape). JPG or PNG, max 5MB. Other shapes get cropped."
                 />
               </div>
             </div>

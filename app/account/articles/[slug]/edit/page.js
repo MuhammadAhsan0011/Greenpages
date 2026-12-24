@@ -124,7 +124,7 @@ export default async function EditArticlePage({ params, searchParams }) {
             {article.cover_image_url ? "Replace Cover Image" : "Cover Image (optional)"}
           </label>
           <input id="coverImage" name="coverImage" type="file" accept="image/*" />
-          <p className="editor-hint">PNG, JPEG, WebP, or GIF — max 5MB.</p>
+          <p className="editor-hint">Recommended size 1280 x 720 px (16:9 landscape). PNG, JPEG, WebP, or GIF — max 5MB. Other shapes get cropped.</p>
         </div>
 
         <ArticleCategoryFields
