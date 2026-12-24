@@ -10,6 +10,7 @@ import { PK_CITIES } from "../../data/directoryCities";
 import { getArticleLinkLimit, countContentLinks } from "@/lib/seo/articleLinks";
 import { getPublisherSubmissionLimit, publisherPlanToSubmissionPlan, isUnlimitedPublisher } from "../../data/plans";
 import { getAuthorProfile } from "@/lib/authorProfile";
+import { checkCoverImageShape } from "@/lib/coverImageShape";
 import { clearPublishedArticles } from "../../data/publishedArticles";
 import { errorParam } from "@/lib/errorParam";
 
@@ -258,6 +259,8 @@ export async function createArticle(formData) {
   const coverImageFile = formData.get("coverImage");
   let coverImageUrl = existingDraft?.cover_image_url ?? null;
   if (coverImageFile instanceof File && coverImageFile.size > 0) {
+    const shapeError = await checkCoverImageShape(coverImageFile);
+    if (shapeError) fail(shapeError);
     const coverUpload = await uploadPublicImage(supabase, coverImageFile, "article-featured-images", user.id);
     if (coverUpload.error) fail(coverUpload.error.message);
     coverImageUrl = coverUpload.url;
@@ -425,6 +428,8 @@ export async function saveArticleDraft(formData) {
   let coverImageUrl = existingDraft?.cover_image_url ?? null;
   const coverImageFile = formData.get("coverImage");
   if (coverImageFile instanceof File && coverImageFile.size > 0) {
+    const shapeError = await checkCoverImageShape(coverImageFile);
+    if (shapeError) fail(shapeError);
     const coverUpload = await uploadPublicImage(supabase, coverImageFile, "article-featured-images", user.id);
     if (coverUpload.error) fail(coverUpload.error.message);
     coverImageUrl = coverUpload.url;
@@ -621,6 +626,10 @@ export async function updateArticle(slug, formData) {
 
   const coverImageFile = formData.get("coverImage");
   if (coverImageFile instanceof File && coverImageFile.size > 0) {
+    const shapeError = await checkCoverImageShape(coverImageFile);
+    if (shapeError) {
+      redirect(`/account/articles/${slug}/edit?${errorParam(shapeError)}`);
+    }
     const upload = await uploadPublicImage(supabase, coverImageFile, "article-images", user.id);
     if (upload.error) {
       redirect(`/account/articles/${slug}/edit?${errorParam(upload.error.message)}`);

@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/server";
 import { updateArticle, removeArticleCoverImage } from "../../actions";
 import RichTextEditor from "../../../../components/RichTextEditorClientOnly";
 import SmartTextarea from "../../../../components/SmartTextarea";
+import ImageUploadField from "../../../../components/ImageUploadField";
 import SubmitButton from "../../../../components/SubmitButton";
 import ArticleCategoryFields from "../../../../components/ArticleCategoryFields";
 import { getBlogTaxonomy } from "../../../../data/blogTaxonomy";
@@ -120,11 +121,20 @@ export default async function EditArticlePage({ params, searchParams }) {
         </div>
 
         <div className="form-field">
-          <label htmlFor="coverImage">
+          <span className="form-field-label-standalone">
             {article.cover_image_url ? "Replace Cover Image" : "Cover Image (optional)"}
-          </label>
-          <input id="coverImage" name="coverImage" type="file" accept="image/*" />
-          <p className="editor-hint">Recommended size 1280 x 720 px (16:9 landscape). PNG, JPEG, WebP, or GIF — max 5MB. Other shapes get cropped.</p>
+          </span>
+          <div className="image-upload-box">
+            <span className="image-upload-icon" aria-hidden="true">
+              🖼️
+            </span>
+            <ImageUploadField
+              name="coverImage"
+              label="Click to upload image"
+              hint="Required shape: landscape 16:9, recommended 1280 x 720 px. PNG, JPEG, WebP or GIF, max 5MB."
+              landscape169
+            />
+          </div>
         </div>
 
         <ArticleCategoryFields

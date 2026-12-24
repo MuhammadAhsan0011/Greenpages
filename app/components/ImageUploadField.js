@@ -15,11 +15,23 @@ export default function ImageUploadField({
   name,
   label,
   hint = "PNG, JPG, WebP, or GIF up to 5MB",
+  landscape169 = false,
 }) {
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState("");
 
-  function handleChange(event) {
+  // Reads the picture's size in the browser (only used when landscape169 is set).
+  function readSize(file) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve({ width: img.naturalWidth, height: img.naturalHeight }); };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+
+  async function handleChange(event) {
     const file = event.target.files?.[0];
     setError("");
     setSelected(null);
@@ -41,6 +53,23 @@ export default function ImageUploadField({
       );
       event.target.value = "";
       return;
+    }
+
+    if (landscape169) {
+      const size = await readSize(file);
+      if (size) {
+        const ratio = size.width / size.height;
+        if (Math.abs(ratio - 16 / 9) / (16 / 9) > 0.08) {
+          setError(`"${file.name}" is ${size.width} x ${size.height} px. The featured image must be landscape 16:9 (recommended 1280 x 720 px). Please choose a different image.`);
+          event.target.value = "";
+          return;
+        }
+        if (size.width < 640) {
+          setError(`"${file.name}" is only ${size.width} px wide - use at least 640 px (recommended 1280 x 720 px).`);
+          event.target.value = "";
+          return;
+        }
+      }
     }
 
     setSelected(file.name);
