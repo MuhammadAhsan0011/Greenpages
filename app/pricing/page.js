@@ -55,6 +55,7 @@ const packages = [
       "Publish articles (reviewed before going live) — see Publisher Plans below",
       "Comment on any article",
       "Standard placement in category & search results",
+      "Free listing page is set to noindex (not shown on Google) and your website link is nofollow",
     ],
   },
   {
@@ -90,6 +91,8 @@ const packages = [
       "Social media links (Facebook, Instagram, LinkedIn, WhatsApp)",
       "Rich “About” profile editor",
       `Priority placement above ${PLAN_LABELS.free} listings`,
+      "Listing page is indexable by Google and in our sitemap",
+      "Dofollow website link",
     ],
     highlight: true,
   },
@@ -131,6 +134,7 @@ const publisherPackages = [
       `${PUBLISHER_SUBMISSION_LIMITS.basic.maxArticles} article every ${PUBLISHER_SUBMISSION_LIMITS.basic.windowLabel}`,
       "One-time author profile (bio, photo, phone)",
       "Standard editorial review",
+      "Article is set to noindex (not shown on Google) and its link is nofollow",
     ],
   },
   {
@@ -147,6 +151,7 @@ const publisherPackages = [
       `Everything in ${PUBLISHER_PLAN_LABELS.basic}`,
       `Up to ${PUBLISHER_SUBMISSION_LIMITS.featured.maxArticles} article every ${PUBLISHER_SUBMISSION_LIMITS.featured.windowLabel}`,
       "Up to 2 relevant links per article",
+      "Article is indexable by Google and in our sitemap",
       "rel=\"sponsored\" attribution on your links",
       "Faster review",
     ],

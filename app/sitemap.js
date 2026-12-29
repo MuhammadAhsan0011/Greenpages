@@ -28,6 +28,7 @@ import {
   filterForCityCategory as filterJobsForCityCategory,
 } from "@/lib/seo/jobListings";
 import { getPublishedArticles } from "./data/publishedArticles";
+import { isIndexableBusiness, isIndexableArticle } from "@/lib/seo/listingIndexing";
 
 const siteUrl = SITE_URL;
 
@@ -56,7 +57,7 @@ export default async function sitemap() {
   ] = await Promise.all([
     supabase
       .from("businesses")
-      .select("slug, created_at, category, subcategory, city, needs_review"),
+      .select("slug, created_at, category, subcategory, city, needs_review, plan"),
     getPublishedArticles({ strict: true }),
     fetchActiveJobCategories(supabase, { strict: true }),
     // Only the columns the sitemap and the job filters read — not "*", which
@@ -114,7 +115,8 @@ export default async function sitemap() {
     priority: 0.6,
   }));
 
-  const articleRoutes = (articleRows ?? []).map((article) => ({
+  // Free-plan submitted articles are noindex, so they stay out of the sitemap.
+  const articleRoutes = (articleRows ?? []).filter(isIndexableArticle).map((article) => ({
     url: `${siteUrl}/blog/${article.slug}`,
     lastModified: new Date(article.created_at ?? article.published_at),
     changeFrequency: "yearly",
@@ -122,7 +124,8 @@ export default async function sitemap() {
   }));
 
   const indexableBusinesses = businesses.filter(isPublishedBusiness);
-  const businessRoutes = indexableBusinesses.map((business) => ({
+  // Only paid (Verified / Premium) listings are indexable; free ones are noindex.
+  const businessRoutes = indexableBusinesses.filter(isIndexableBusiness).map((business) => ({
     url: `${siteUrl}/businesses/${business.slug}`,
     lastModified: new Date(business.created_at),
     changeFrequency: "monthly",

@@ -20,6 +20,7 @@ import { createPublicClient } from "@/utils/supabase/public";
 import { getNamesUnderParent } from "@/lib/taxonomy";
 import { getPublishedPostsForCategoryNames } from "@/lib/seo/blogContent";
 import { getSubmissionLinkRel } from "@/lib/seo/articleLinks";
+import { isIndexableArticle } from "@/lib/seo/listingIndexing";
 import { SITE_URL } from "@/lib/site";
 import { normalizeSpaces } from "@/lib/text";
 import { getPublishedArticles } from "../../data/publishedArticles";
@@ -168,6 +169,11 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical: `/blog/${post.slug}`,
     },
+    // A free-plan submitted article is not indexed (and is left out of the
+    // sitemap); Featured / Sponsored ones are. See lib/seo/listingIndexing.js.
+    ...(post.isUserSubmitted && !isIndexableArticle({ submissionPlan: post.submissionPlan }) && {
+      robots: { index: false, follow: true },
+    }),
     openGraph: {
       title: `${seoTitle} | Green Pages Blog`,
       description: post.metaDescription,

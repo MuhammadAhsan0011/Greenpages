@@ -15,6 +15,7 @@ const ROWS = [
   { label: "“Premium” badge", free: false, verified: false, featured: true },
   { label: "Social media links", free: false, verified: true, featured: true },
   { label: "Rich “About” editor", free: false, verified: true, featured: true },
+  { label: "Listing page indexed by Google & in sitemap", free: false, verified: true, featured: true },
   { label: "Dofollow website link", free: false, verified: true, featured: true },
   { label: "Priority placement in search & category results", free: false, verified: true, featured: true },
   { label: "Top placement directory-wide", free: false, verified: false, featured: true },

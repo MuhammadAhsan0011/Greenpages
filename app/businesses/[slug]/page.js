@@ -15,6 +15,7 @@ import { createPublicClient } from "@/utils/supabase/public";
 import { resolveCategoryNodes } from "../../data/businessCategories";
 import { PK_CITIES } from "../../data/directoryCities";
 import { normalizeSpaces } from "@/lib/text";
+import { isIndexableBusiness } from "@/lib/seo/listingIndexing";
 import { PLAN_RANK, PLAN_LABELS, isPaidPlan as computeIsPaidPlan, getPlanCapabilities, getPhotoLimit } from "../../data/plans";
 
 export const revalidate = 600;
@@ -95,7 +96,7 @@ async function findBusinessBySlugParam(supabase, slugParam, columns) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const supabase = createPublicClient();
-  const business = await findBusinessBySlugParam(supabase, slug, "slug, name, category, description, city, needs_review");
+  const business = await findBusinessBySlugParam(supabase, slug, "slug, name, category, description, city, needs_review, plan");
 
   if (!business) {
     return { title: "Business Not Found" };
@@ -109,9 +110,10 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical: `/businesses/${business.slug}`,
     },
-    // A listing held for admin review is kept out of lists and the sitemap;
-    // keep it out of search results too if someone has the direct link.
-    ...(business.needs_review && { robots: { index: false, follow: true } }),
+    // Kept out of search results (and the sitemap) when it is held for admin
+    // review, or on the free plan - only Verified / Premium listings are
+    // indexable. See lib/seo/listingIndexing.js.
+    ...(!isIndexableBusiness(business) && { robots: { index: false, follow: true } }),
   };
 }
 

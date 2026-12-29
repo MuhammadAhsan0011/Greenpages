@@ -202,6 +202,15 @@ export default async function BusinessProfilePage({ searchParams }) {
             </p>
           )}
 
+          {currentPlan === "free" && (
+            <p className="locked-field">
+              Free listing: your listing page is set to <strong>noindex</strong> (it won&apos;t appear on
+              Google or in our sitemap) and your website link is <strong>nofollow</strong>. Get{" "}
+              <Link href="/pricing">Verified</Link> to make your listing indexable and your website link
+              dofollow.
+            </p>
+          )}
+
           <form action={upsertBusiness.bind(null, null)} className="wizard-form">
             {STEPS.map((step) => (
               <input
