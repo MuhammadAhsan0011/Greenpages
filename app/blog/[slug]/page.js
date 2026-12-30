@@ -117,6 +117,7 @@ async function getMergedPost(slug) {
     targetUrl: article.target_url || article.website_url || null,
     anchorText: article.anchor_text || null,
     submissionPlan: article.submission_plan ?? "free",
+    createdAt: article.created_at ?? null,
   };
 }
 
@@ -171,7 +172,7 @@ export async function generateMetadata({ params }) {
     },
     // A free-plan submitted article is not indexed (and is left out of the
     // sitemap); Featured / Sponsored ones are. See lib/seo/listingIndexing.js.
-    ...(post.isUserSubmitted && !isIndexableArticle({ submissionPlan: post.submissionPlan }) && {
+    ...(post.isUserSubmitted && !isIndexableArticle({ submissionPlan: post.submissionPlan, createdAt: post.createdAt }) && {
       robots: { index: false, follow: true },
     }),
     openGraph: {

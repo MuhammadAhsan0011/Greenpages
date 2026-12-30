@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { upsertBusiness } from "../actions";
+import { isIndexableBusiness } from "@/lib/seo/listingIndexing";
 import { getAllParents, resolveCategoryNodes } from "../../data/businessCategories";
 import RichTextEditor from "../../components/RichTextEditorClientOnly";
 import TagInput from "../../components/TagInput";
@@ -202,7 +203,7 @@ export default async function BusinessProfilePage({ searchParams }) {
             </p>
           )}
 
-          {currentPlan === "free" && (
+          {currentPlan === "free" && !(business && isIndexableBusiness(business)) && (
             <p className="locked-field">
               Free listing: your listing page is set to <strong>noindex</strong> (it won&apos;t appear on
               Google or in our sitemap) and your website link is <strong>nofollow</strong>. Get{" "}

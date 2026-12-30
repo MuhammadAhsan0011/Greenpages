@@ -96,7 +96,7 @@ async function findBusinessBySlugParam(supabase, slugParam, columns) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const supabase = createPublicClient();
-  const business = await findBusinessBySlugParam(supabase, slug, "slug, name, category, description, city, needs_review, plan");
+  const business = await findBusinessBySlugParam(supabase, slug, "slug, name, category, description, city, needs_review, plan, created_at");
 
   if (!business) {
     return { title: "Business Not Found" };
