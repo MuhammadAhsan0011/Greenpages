@@ -27,5 +27,9 @@ if [ -d .next.old/cache/images ]; then mkdir -p .next/cache && rm -rf .next/cach
 cp -r ~/deploy-stage/public/. ./public/
 cp ~/deploy-stage/server.js ~/deploy-stage/next.config.js ~/deploy-stage/package.json ~/deploy-stage/package-lock.json ./
 mkdir -p tmp && touch tmp/restart.txt
+# Old app workers from earlier deploys can linger for days and each holds ~11 threads
+# against the account's 100-process limit (the site went down once from this). Stop them
+# all; the app starts again on the next request.
+for p in $(pgrep -u $(whoami) -f "lsnode:/home/greenpag/greenpage[s]/"); do kill $p; done
 rm -rf ~/deploy-stage ~/greenpages-cpanel.zip .next.old
 echo "Deployed build $(cat .next/BUILD_ID)"'
