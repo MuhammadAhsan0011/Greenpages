@@ -78,11 +78,18 @@ async function getMergedPost(slug) {
   }
 
   const supabase = createPublicClient();
-  const { data: article } = await supabase
+  const { data: article, error } = await supabase
     .from("articles")
     .select("*, profiles(full_name)")
     .eq("slug", slug)
     .maybeSingle();
+
+  // A database hiccup must not look like "article does not exist": a 404 gets cached
+  // for a few minutes, so a brand-new article would show 404 to everyone. Throwing keeps
+  // the previous cached page (or retries) instead.
+  if (error) {
+    throw new Error(`Could not load article ${slug}: ${error.message}`);
+  }
 
   // Scheduled articles (published_at in the future) stay invisible to
   // everyone, including the author, until that time arrives. A free-plan
