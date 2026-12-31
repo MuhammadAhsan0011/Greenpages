@@ -13,9 +13,9 @@ export default function RefundPolicyPage() {
 
       <p>
         This policy covers payments for our paid listing packages, Verified
-        (Rs. 200, one-time, under the current limited-time 90% off offer;
-        regular price Rs. 2,000) and Premium (Rs. 4,500, one-time). The Free plan
-        never requires payment.
+        (Rs. 2,000, one-time, or the discounted price shown on our Pricing page
+        during a limited-time offer) and Premium (Rs. 4,500, one-time). The Free
+        plan never requires payment.
       </p>
 
       <h3>1. How Activation Works</h3>

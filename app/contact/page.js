@@ -1,5 +1,5 @@
 import ContactForm from "../components/ContactForm";
-import { PLAN_PRICING } from "../data/plans";
+import { PLAN_PRICING, isOfferActive } from "../data/plans";
 
 export const metadata = {
   title: { absolute: "Contact Green Pages | Karachi Marketing Agency" },
@@ -10,16 +10,16 @@ export const metadata = {
   },
 };
 
-const PACKAGE_LABELS = {
-  verified: `Verified (${PLAN_PRICING.verified.price}, 90% off limited time offer)`,
+const getPackageLabels = () => ({
+  verified: `Verified (${PLAN_PRICING.verified.price}${isOfferActive() ? ", 90% off limited time offer" : ""})`,
   featured: "Premium (Rs. 4,500/month)",
-};
+});
 
 // This page itself is a Server Component — only the interactive form
 // inside it (ContactForm) needs to run on the client.
 export default async function ContactPage({ searchParams }) {
   const params = await searchParams;
-  const packageLabel = PACKAGE_LABELS[params?.package];
+  const packageLabel = getPackageLabels()[params?.package];
 
   return (
     <section aria-labelledby="contact-heading">

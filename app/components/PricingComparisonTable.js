@@ -1,6 +1,6 @@
 import { PLAN_LABELS, PLAN_PRICING, PLAN_TAGLINE, PHOTO_LIMITS } from "../data/plans";
 
-const ROWS = [
+const getRows = () => [
   { label: "Price", free: "Rs. 0", verified: `${PLAN_PRICING.verified.price} one-time`, featured: "Rs. 4,500 one-time" },
   { label: "Directory listing", free: true, verified: true, featured: true },
   { label: "Business logo", free: true, verified: true, featured: true },
@@ -68,7 +68,7 @@ export default function PricingComparisonTable() {
           </tr>
         </thead>
         <tbody>
-          {ROWS.map((row) => (
+          {getRows().map((row) => (
             <tr key={row.label}>
               <th scope="row">{row.label}</th>
               <td>

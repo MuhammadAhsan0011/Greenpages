@@ -7,7 +7,7 @@ import DirectoryListItem from "../components/DirectoryListItem";
 import SortSelect from "../components/SortSelect";
 import Breadcrumbs from "../components/Breadcrumbs";
 import { getAllParents, getParent, resolveCategoryNodes } from "../data/businessCategories";
-import { PLAN_RANK } from "../data/plans";
+import { PLAN_RANK, isOfferActive } from "../data/plans";
 import { buildCollectionPageSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/site";
 import { getDirectoryBusinesses, getApprovedRatings } from "../data/directoryData";
@@ -303,19 +303,22 @@ export default async function BusinessesPage({ searchParams }) {
                 </Link>
               </div>
 
-              <a
-                href="https://www.greenpagespk.com/pricing"
-                className="wizard-sidebar-card sponsored-ad-card"
-              >
-                <span className="sponsored-ad-label">Sponsored</span>
-                <Image
-                  src="/images/sidebar-sponsored-offer.webp"
-                  alt="Limited time offer: list your business on Green Pages PK for Rs. 200, 90% off"
-                  width={560}
-                  height={1175}
-                  unoptimized
-                />
-              </a>
+              {/* This ad advertises the limited-time offer, so it disappears with it. */}
+              {isOfferActive() && (
+                <a
+                  href="https://www.greenpagespk.com/pricing"
+                  className="wizard-sidebar-card sponsored-ad-card"
+                >
+                  <span className="sponsored-ad-label">Sponsored</span>
+                  <Image
+                    src="/images/sidebar-sponsored-offer.webp"
+                    alt="Limited time offer: list your business on Green Pages PK for Rs. 200, 90% off"
+                    width={560}
+                    height={1175}
+                    unoptimized
+                  />
+                </a>
+              )}
 
             </aside>
 

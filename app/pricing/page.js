@@ -13,6 +13,7 @@ import {
   PUBLISHER_PLAN_LABELS,
   PUBLISHER_PLAN_RANK,
   PUBLISHER_SUBMISSION_LIMITS,
+  isOfferActive,
 } from "../data/plans";
 import SubmitButton from "../components/SubmitButton";
 import PricingComparisonTable from "../components/PricingComparisonTable";
@@ -23,16 +24,19 @@ import { readErrorParam } from "@/lib/errorParam";
 
 const WHATSAPP_NUMBER = "923032672509";
 
-export const metadata = {
-  title: "Packages & Pricing",
-  description:
-    "Green Pages listing packages: Basic (free), Verified (Rs. 200 one-time, 90% off limited time offer), or Premium (Rs. 4,500 one-time) for priority placement in the Pakistan business directory.",
-  alternates: {
-    canonical: "/pricing",
-  },
-};
+export function generateMetadata() {
+  return {
+    title: "Packages & Pricing",
+    description: `Green Pages listing packages: Basic (free), Verified (${PLAN_PRICING.verified.price} one-time${isOfferActive() ? ", 90% off limited time offer" : ""}), or Premium (Rs. 4,500 one-time) for priority placement in the Pakistan business directory.`,
+    alternates: {
+      canonical: "/pricing",
+    },
+  };
+}
 
-const packages = [
+// Functions (not constants) so the prices are read per request: when the
+// limited-time offer ends they switch to the regular price by themselves.
+const getPackages = () => [
   {
     id: "free",
     name: PLAN_LABELS.free,
@@ -122,7 +126,7 @@ const packages = [
 // Annual Publisher Plan cards — separate from the business listing
 // packages above. Controls how often an author may submit an article (see
 // PUBLISHER_SUBMISSION_LIMITS in app/data/plans.js), not listing placement.
-const publisherPackages = [
+const getPublisherPackages = () => [
   {
     id: "basic",
     name: PUBLISHER_PLAN_LABELS.basic,
@@ -181,6 +185,8 @@ const publisherPackages = [
 // business yet, current plan, a pending request, or eligible to upgrade.
 export default async function PricingPage({ searchParams }) {
   const params = await searchParams;
+  const packages = getPackages();
+  const publisherPackages = getPublisherPackages();
 
   const supabase = await createClient();
   const {

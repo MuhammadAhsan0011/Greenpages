@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { OFFER_ENDS_AT } from "../data/plans";
 
 function parts(ms) {
@@ -18,14 +19,25 @@ function parts(ms) {
 // offer date has passed.
 export default function OfferCountdown() {
   const [left, setLeft] = useState(null);
+  const router = useRouter();
 
   useEffect(() => {
     const end = new Date(OFFER_ENDS_AT).getTime();
-    const tick = () => setLeft(end - Date.now());
+    let ended = false;
+    const tick = () => {
+      const remaining = end - Date.now();
+      setLeft(remaining);
+      // The moment the offer ends, reload the server-rendered prices so a
+      // visitor who is sitting on the page sees the regular prices at once.
+      if (remaining <= 0 && !ended) {
+        ended = true;
+        router.refresh();
+      }
+    };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [router]);
 
   if (left === null || left <= 0) return null;
   const { days, hours, minutes, seconds } = parts(left);

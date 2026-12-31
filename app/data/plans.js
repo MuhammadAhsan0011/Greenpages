@@ -5,9 +5,15 @@
 // public listing card/detail components. A price, label, or capability
 // change never needs updating in more than one place.
 // The limited-time offers (Verified, Publisher Featured) run until the end of
-// 31 December 2026, Pakistan time. Only the countdown reads this; the prices
-// themselves are edited below when the offer is over.
+// 31 December 2026, Pakistan time. The countdown reads this, and so do the
+// prices below: once this moment passes they switch back to the regular price
+// on their own (no edit or deploy needed). Prices are getters, so they are
+// worked out each time they are read, not once when the server starts.
 export const OFFER_ENDS_AT = "2026-12-31T23:59:59+05:00";
+
+export function isOfferActive(now = Date.now()) {
+  return now < new Date(OFFER_ENDS_AT).getTime();
+}
 
 export const PLAN_PRICING = {
   free: { name: "Basic", price: "Rs. 0", period: "forever" },
@@ -15,9 +21,15 @@ export const PLAN_PRICING = {
   // tag, while the limited-time discount runs.
   verified: {
     name: "Verified",
-    price: "Rs. 200",
-    originalPrice: "Rs. 2,000",
-    offer: "90% OFF · Limited Time Offer",
+    get price() {
+      return isOfferActive() ? "Rs. 200" : "Rs. 2,000";
+    },
+    get originalPrice() {
+      return isOfferActive() ? "Rs. 2,000" : undefined;
+    },
+    get offer() {
+      return isOfferActive() ? "90% OFF · Limited Time Offer" : undefined;
+    },
     period: "one-time",
   },
   featured: { name: "Premium", price: "Rs. 4,500", period: "one-time" },
@@ -117,13 +129,23 @@ export const PUBLISHER_PLAN_PRICING = {
   // tag, while the limited-time discount runs.
   featured: {
     name: "Featured",
-    price: "Rs. 1,500",
-    originalPrice: "Rs. 3,000",
-    offer: "50% OFF · Limited Time Offer",
+    get price() {
+      return isOfferActive() ? "Rs. 1,500" : "Rs. 3,000";
+    },
+    get originalPrice() {
+      return isOfferActive() ? "Rs. 3,000" : undefined;
+    },
+    get offer() {
+      return isOfferActive() ? "50% OFF · Limited Time Offer" : undefined;
+    },
     period: "per year",
     // Monthly rate = the yearly rate / 12 (and the struck-through one likewise).
-    monthlyPrice: "Rs. 125",
-    monthlyOriginalPrice: "Rs. 250",
+    get monthlyPrice() {
+      return isOfferActive() ? "Rs. 125" : "Rs. 250";
+    },
+    get monthlyOriginalPrice() {
+      return isOfferActive() ? "Rs. 250" : undefined;
+    },
   },
   sponsored: {
     name: "Sponsored",
